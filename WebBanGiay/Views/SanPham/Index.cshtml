@@ -1,0 +1,72 @@
+﻿@model IEnumerable<WebBanGiay.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+<h2 class="text-center mt-4 fw-bold">DANH SÁCH SẢN PHẨM</h2>
+
+<div class="row mt-4">
+    @foreach (var sp in Model)
+    {
+        <div class="col-md-3 mb-4 text-center">
+            <div class="card h-100 shadow-sm">
+                <!-- Ảnh sản phẩm -->
+                <a href="javascript:void(0);" 
+                   onclick="xemChiTiet(@sp.MaSP)">
+                    <img src="~/images/@sp.HinhAnh" 
+                         class="card-img-top" 
+                         alt="@sp.TenSP" 
+                         style="cursor:pointer" />
+                </a>
+                <div class="card-body">
+                    <h6 class="text-muted">@sp.HangGiay?.TenHang</h6>
+                    <h5>@sp.TenSP</h5>
+                    <p class="text-danger fw-bold">@sp.Gia.ToString("N0")đ</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- 🔍 Modal hiển thị chi tiết sản phẩm -->
+<div class="modal fade" id="modalChiTiet" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="modalLabel" class="modal-title">Chi tiết sản phẩm</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modalContent" class="row"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm gọi chi tiết sản phẩm
+        function xemChiTiet(id) {
+            $.get("/SanPham/DetailsJson/" + id, function (sp) {
+                let html = `
+                    <div class="col-md-5">
+                        <img src="/images/${sp.hinhAnh}" class="img-fluid rounded shadow" />
+                    </div>
+                    <div class="col-md-7">
+                        <h3>${sp.tenSP}</h3>
+                        <p><b>Loại:</b> ${sp.loai}</p>
+                        <p><b>Hãng:</b> ${sp.hang}</p>
+                        <p class="text-danger fw-bold">${sp.gia.toLocaleString()} đ</p>
+                        <p>${sp.moTa ?? ""}</p>
+                        <button class="btn btn-primary mt-2">🛒 Thêm vào giỏ hàng</button>
+                    </div>
+                `;
+                $("#modalContent").html(html);
+                $("#modalChiTiet").modal("show");
+            }).fail(function () {
+                alert("Không tìm thấy sản phẩm!");
+            });
+        }
+    </script>
+}

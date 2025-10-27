@@ -1,0 +1,299 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - MyShoes.vn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap + Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #fff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ===== HEADER ===== */
+        .bg-darkblue {
+            background-color: #0b3b70;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: white !important;
+            padding: .5rem 1rem;
+            transition: 0.2s;
+        }
+
+            .nav-link:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border-radius: 5px;
+                color: #ffd700 !important;
+            }
+
+        .search-bar input {
+            border-radius: 30px;
+            padding-left: 15px;
+        }
+
+        /* Hiệu ứng chuyển động */
+        @@keyframes fadeInUp {
+            0%
+
+        {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .animate-fade {
+            animation: fadeInUp 0.7s ease forwards;
+            opacity: 0;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background-color: #0a3a73;
+            color: white;
+            padding: 50px 0 20px 0;
+        }
+
+        .container-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            width: 90%;
+            margin: 0 auto;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 220px;
+            margin: 15px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+            .footer-column.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .footer-column h3 {
+                font-size: 16px;
+                margin-bottom: 15px;
+                text-transform: uppercase;
+                border-bottom: 2px solid #e74c3c;
+                display: inline-block;
+                padding-bottom: 5px;
+            }
+
+        .footer-info {
+            display: flex;
+            gap: 15px;
+        }
+
+            .footer-info img {
+                width: 85px;
+                height: auto;
+                border-radius: 4px;
+            }
+
+            .footer-info p {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+            .footer-column ul li {
+                margin-bottom: 8px;
+            }
+
+                .footer-column ul li a {
+                    color: white;
+                    text-decoration: none;
+                    font-size: 14px;
+                    transition: color 0.3s;
+                }
+
+                    .footer-column ul li a:hover {
+                        color: #ffd700;
+                    }
+
+        .footer-cert img {
+            display: block;
+            width: 150px;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+
+            .footer-cert img:hover {
+                transform: scale(1.05);
+            }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .footer-info
+
+        {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .footer-column {
+            text-align: center;
+        }
+
+        .container-footer {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== HEADER ===== -->
+    <header class="header-main">
+        <div class="top-bar bg-primary py-2">
+            <div class="container d-flex justify-content-between align-items-center">
+                <!-- Logo -->
+                <a href="/" class="d-flex align-items-center text-white text-decoration-none">
+                    <img src="/image/logo-mshoes.png" alt="MyShoes Logo" style="height:32px;" class="me-2" />
+                    <div>
+                        <span class="fw-bold fs-5">myshoes</span><span class="fw-normal text-warning">.vn</span>
+                        <div class="small text-white-50">Giày chính hãng</div>
+                    </div>
+                </a>
+
+                <!-- Search -->
+                <div class="search-bar flex-grow-1 mx-4">
+                    <form class="d-flex">
+                        <input class="form-control" type="search" placeholder="Tìm kiếm sản phẩm..." aria-label="Search" />
+                        <button class="btn btn-light ms-2" type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+
+                <!-- Account, Cart, Contact -->
+                <div class="d-flex align-items-center text-white gap-3">
+                    <a href="#" class="text-white small text-decoration-none">
+                        <i class="bi bi-person"></i> <br />Đăng nhập / Đăng ký
+                    </a>
+                    <div class="position-relative">
+                        <a href="#" class="text-white fs-5"><i class="bi bi-bag"></i></a>
+                        <span class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">0</span>
+                    </div>
+                    <a href="#" class="text-white small"><i class="bi bi-envelope"></i> Liên hệ</a>
+                    <a href="#" class="text-white small"><i class="bi bi-journal-text"></i> Blog</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <nav class="nav-menu bg-darkblue py-2">
+            <div class="container">
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Nike <span class="badge bg-success ms-1">New</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Adidas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Puma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Thể Thao <span class="badge bg-success ms-1">New</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">SALE <span class="badge bg-danger ms-1">HOT</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===== BODY ===== -->
+    <main class="container py-4 animate-fade">
+        @RenderBody()
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container-footer">
+            <div class="footer-column">
+                <h3>MYSHOES.VN - GIÀY CHÍNH HÃNG</h3>
+                <div class="footer-info">
+                    <img src="https://myshoes.vn/image/catalog/logo/myshoes-vn.png" alt="MyShoes Logo" />
+                    <p>
+                        Myshoes.vn được định hướng trở thành hệ thống thương mại điện tử bán giày chính hãng hàng đầu Việt Nam.<br />
+                        <strong>Showroom:</strong> 249 Xã Đàn, Hà Nội<br />
+                        <strong>Hotline:</strong> 0973711868
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h3>VỀ CHÚNG TÔI</h3>
+                <ul>
+                    <li><a href="#">Giới thiệu</a></li>
+                    <li><a href="#">Điều khoản sử dụng</a></li>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Tin tức Myshoes</a></li>
+                    <li><a href="#">Cơ hội việc làm</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>KHÁCH HÀNG</h3>
+                <ul>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                    <li><a href="#">Chính sách đổi trả</a></li>
+                    <li><a href="#">Chính sách bảo hành</a></li>
+                    <li><a href="#">Khách hàng thân thiết</a></li>
+                    <li><a href="#">Hướng dẫn chọn size</a></li>
+                    <li><a href="#">Chương trình khuyến mãi</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>CHỨNG NHẬN</h3>
+                <div class="footer-cert">
+                    <img src="https://myshoes.vn/image/catalog/logo/dmca_protected_sml_120b.png" alt="DMCA Protected" />
+                    <img src="https://myshoes.vn/image/catalog/logo/bocongthuong.png" alt="Bộ Công Thương" />
+                </div>
+            </div>
+        </div>
+
+    </footer>
+
+    <script>
+        // Hiệu ứng động khi cuộn xuống footer
+        window.addEventListener("scroll", () => {
+            document.querySelectorAll(".footer-column").forEach(col => {
+                const rect = col.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 50) {
+                    col.classList.add("show");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
