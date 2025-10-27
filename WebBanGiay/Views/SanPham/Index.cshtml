@@ -1,72 +1,60 @@
 ﻿@model IEnumerable<WebBanGiay.Models.SanPham>
 
 @{
-    ViewData["Title"] = "Danh sách sản phẩm";
+    ViewData["Title"] = "Sản phẩm";
 }
 
-<h2 class="text-center mt-4 fw-bold">DANH SÁCH SẢN PHẨM</h2>
+<div class="container mt-4">
+    <div class="row g-4">
+        @foreach (var sp in Model)
+        {
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <img src="~/images/@sp.HinhAnh" class="card-img-top" alt="@sp.TenSP" />
+                    <div class="card-body text-center">
+                        <h5 class="card-title">@sp.TenSP</h5>
+                        <p class="text-danger fw-bold">@String.Format("{0:N0} ₫", sp.Gia)</p>
 
-<div class="row mt-4">
-    @foreach (var sp in Model)
-    {
-        <div class="col-md-3 mb-4 text-center">
-            <div class="card h-100 shadow-sm">
-                <!-- Ảnh sản phẩm -->
-                <a href="javascript:void(0);" 
-                   onclick="xemChiTiet(@sp.MaSP)">
-                    <img src="~/images/@sp.HinhAnh" 
-                         class="card-img-top" 
-                         alt="@sp.TenSP" 
-                         style="cursor:pointer" />
-                </a>
-                <div class="card-body">
-                    <h6 class="text-muted">@sp.HangGiay?.TenHang</h6>
-                    <h5>@sp.TenSP</h5>
-                    <p class="text-danger fw-bold">@sp.Gia.ToString("N0")đ</p>
+                        <!-- Nút mở modal riêng cho từng sản phẩm -->
+                        <button type="button" class="btn btn-danger"
+                                data-bs-toggle="modal" data-bs-target="#productModal_@sp.MaSP">
+                            Xem chi tiết
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
 
-<!-- 🔍 Modal hiển thị chi tiết sản phẩm -->
-<div class="modal fade" id="modalChiTiet" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="modalLabel" class="modal-title">Chi tiết sản phẩm</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div id="modalContent" class="row"></div>
-      </div>
-    </div>
-  </div>
-</div>
+            <!-- ✅ Modal chi tiết riêng cho từng sản phẩm -->
+            <div class="modal fade" id="productModal_@sp.MaSP" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content border-0 shadow-lg">
+                        <div class="modal-header bg-dark text-white">
+                            <h5 class="modal-title">Chi tiết sản phẩm</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
 
-@section Scripts {
-    <script>
-        // Hàm gọi chi tiết sản phẩm
-        function xemChiTiet(id) {
-            $.get("/SanPham/DetailsJson/" + id, function (sp) {
-                let html = `
-                    <div class="col-md-5">
-                        <img src="/images/${sp.hinhAnh}" class="img-fluid rounded shadow" />
+                        <div class="modal-body d-flex flex-column flex-md-row align-items-center gap-4 p-4">
+                            <img src="~/images/@sp.HinhAnh" class="img-fluid rounded shadow-sm border"
+                                 style="max-width: 280px; width: 100%; object-fit: contain;" alt="@sp.TenSP" />
+
+                            <div class="flex-fill">
+                                <h4 class="fw-bold mb-2">@sp.TenSP</h4>
+                                <p class="text-muted mb-1">@sp.HangGiay?.TenHang — @sp.Loai?.TenLoai</p>
+                                <p class="small mb-2">@sp.MoTa</p>
+                                <p><span class="text-danger fw-bold fs-5">@String.Format("{0:N0} ₫", sp.Gia)</span></p>
+
+                                <a href="@Url.Action("Details", "SanPhams", new { id = sp.MaSP })"
+                                   class="btn btn-primary mt-2 px-4">
+                                    Xem chi tiết
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <h3>${sp.tenSP}</h3>
-                        <p><b>Loại:</b> ${sp.loai}</p>
-                        <p><b>Hãng:</b> ${sp.hang}</p>
-                        <p class="text-danger fw-bold">${sp.gia.toLocaleString()} đ</p>
-                        <p>${sp.moTa ?? ""}</p>
-                        <button class="btn btn-primary mt-2">🛒 Thêm vào giỏ hàng</button>
-                    </div>
-                `;
-                $("#modalContent").html(html);
-                $("#modalChiTiet").modal("show");
-            }).fail(function () {
-                alert("Không tìm thấy sản phẩm!");
-            });
+                </div>
+            </div>
         }
-    </script>
-}
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

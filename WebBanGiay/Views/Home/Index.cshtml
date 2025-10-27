@@ -1,6 +1,33 @@
-﻿@{
+﻿@using System.Linq
+@model List<WebBanGiay.Models.SanPham>
+
+@{
     ViewData["Title"] = "Trang chủ - MyShoes.vn";
-    var products = ViewBag.Products as Dictionary<string, List<string>>;
+    Layout = "_Layout";
+    // Luôn gán Dictionary rỗng nếu ViewBag.Products chưa có
+    var products = ViewBag.Products as Dictionary<string, List<string>> ?? new Dictionary<string, List<string>>();
+    var newProducts = ViewBag.NewProducts as List<string>;
+    var featuredProducts = ViewBag.FeaturedProducts as List<string>;
+    var rand = new Random();
+
+    // Helper để chuyển đường dẫn ảnh về đúng format dùng Url.Content
+    string ResolveImage(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            // placeholder nếu cần
+            return Url.Content("~/image/placeholder.png");
+        }
+
+        // nếu đã là đường dẫn tương đối bắt đầu bằng ~ hoặc / thì chuyển trực tiếp
+        if (path.StartsWith("~") || path.StartsWith("/"))
+        {
+            return Url.Content(path);
+        }
+
+        // ngược lại coi là "Brand/file.jpg" -> tiền tố /image/
+        return Url.Content("~/image/" + path);
+    }
 }
 
 <!DOCTYPE html>
@@ -9,14 +36,10 @@
     <meta charset="utf-8" />
     <title>@ViewData["Title"]</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
-    <!-- Bootstrap + Icons -->
 
+    <!-- Bootstrap + Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-   
-    <!-- AOS (Animate On Scroll) -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
 
     <style>
@@ -30,39 +53,6 @@
             background-color: #0b3b70 !important;
         }
 
-        /* HEADER */
-        .header-main {
-            color: white;
-        }
-
-        .top-bar {
-            background: #0b3b70;
-        }
-
-        .search-bar input {
-            border-radius: 30px;
-            padding-left: 15px;
-        }
-
-        .search-bar button {
-            border-radius: 50%;
-            width: 38px;
-            height: 38px;
-        }
-
-        .nav-link {
-            color: white !important;
-            font-weight: 600;
-            padding: .5rem 1rem;
-            transition: 0.2s;
-        }
-
-            .nav-link:hover {
-                background: rgba(255,255,255,0.1);
-                border-radius: 4px;
-            }
-
-        /* SECTION */
         .section-title {
             text-align: center;
             margin-top: 40px;
@@ -78,7 +68,6 @@
             border-radius: 3px;
         }
 
-        /* PRODUCT */
         .product-card {
             background: #fff;
             border: 1px solid #eee;
@@ -116,26 +105,24 @@
             font-weight: 700;
         }
 
-        .old-price {
-            text-decoration: line-through;
-            font-size: .85rem;
-            color: #aaa;
-            margin-left: 6px;
+        /* ✅ ĐÃ SỬA CÚ PHÁP @@media */
+        @@media (min-width: 992px) {
+            .col-lg-2-4
+
+        {
+            flex: 0 0 20%;
+            max-width: 20%;
         }
 
-        /* TESTIMONIAL */
+        }
+
         .testimonial-card {
             text-align: center;
             background: #f7f7f7;
             border-radius: 6px;
             padding: 20px;
             height: 100%;
-            transition: transform .3s ease;
         }
-
-            .testimonial-card:hover {
-                transform: translateY(-5px);
-            }
 
             .testimonial-card img {
                 width: 140px;
@@ -144,51 +131,69 @@
                 object-fit: cover;
                 margin-bottom: 10px;
             }
-
-        footer {
-            background: #0b3b70;
-        }
-
-        /* Cột col-2-4 */
-        @@media (min-width: 992px) {
-            .col-lg-2-4 {
-                flex: 0 0 20%;
-                max-width: 20%;
-            }
-        }
-
-        /* Fade in section titles */
-        .section-title, .section-underline {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.6s ease-in-out;
-        }
-
-        .aos-animate .section-title,
-        .aos-animate .section-underline {
-            opacity: 1;
-            transform: translateY(0);
-        }
     </style>
 </head>
+
 <body>
+
     <!-- SẢN PHẨM MỚI -->
-    <section class="container my-5" data-aos="fade-up">
-        <h3 class="section-title">SẢN PHẨM MỚI</h3>
-        <span class="section-underline"></span>
+    <section class="my-5">
+        <h3 class="text-center section-title">SẢN PHẨM MỚI</h3>
         <div class="row g-3 mt-3">
-            @foreach (var item in Model.Take(10))
+            @for (int i = 0; i < newProducts.Count; i++)
             {
-                <div class="col-6 col-md-3 col-lg-2-4" data-aos="zoom-in" data-aos-delay="100">
-                    <div class="product-card">
-                        <a asp-controller="SanPham" asp-action="Details" asp-route-id="@item.MaSP">
-                            <img src="~/image/" alt="@item.TenSP" />
-                        </a>
-                        <div class="p-2">
-                            <div class="brand-small">@item.HangGiay?.TenHang</div>
-                            <div>@item.TenSP</div>
-                            <div>
-                                <span class="price">@item.Gia.ToString("N0") ₫</span>
+                var img = newProducts[i];
+                var price = rand.Next(1500000, 5000000);
+                var modalId = $"productModal_{i}";
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="product-card h-100 d-flex flex-column">
+                        <div class="img-wrap">
+                            <img src="@img" alt="product-@i" class="w-100" />
+                        </div>
+
+                        <div class="product-info p-3 d-flex flex-column">
+                            <div class="brand-small text-muted">Giày thể thao chính hãng</div>
+                            <div class="prod-title fw-semibold mt-1">Tên sản phẩm @i</div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <div class="product-price text-danger fw-bold">@string.Format("{0:N0}₫", price)</div>
+                                <!-- nút mở modal — bấm là hiện chi tiết -->
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="showProductDetail('Tên sản phẩm @i', 'Giày demo', 'Sản phẩm mới chính hãng', @price, '@img')">
+                                    Xem chi tiết
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm">Thêm vào giỏ </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal cụ thể cho sản phẩm này -->
+                <div class="modal fade" id="@modalId" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white">
+                                <h5 class="modal-title">Chi tiết sản phẩm</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6 text-center">
+                                        <img src="@img" alt="product-@i" class="img-fluid" style="max-height:380px; object-fit:contain;" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h4 class="fw-bold">Tên sản phẩm @i</h4>
+                                        <p class="text-muted">Thương hiệu: Giày demo</p>
+                                        <p>Miêu tả ngắn: Đây là sản phẩm demo lấy từ thư mục ảnh của bạn. Thay mô tả thật ở DB khi có.</p>
+                                        <h5 class="text-danger">@string.Format("{0:N0}₫", price)</h5>
+
+                                        <div class="mt-3">
+                                            <a href="/Cart/Add?img=@Uri.EscapeDataString(img)" class="btn btn-danger me-2">Mua ngay</a>
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -197,81 +202,187 @@
         </div>
     </section>
 
-    <!-- SẢN PHẨM NỔI BẬT -->
-    <section class="container my-5" data-aos="fade-up">
-        <h3 class="section-title">SẢN PHẨM NỔI BẬT</h3>
-        <span class="section-underline"></span>
+    <!-- 🟡 SẢN PHẨM NỔI BẬT -->
+    <section class="my-5">
+        <h3 class="text-center fw-bold">SẢN PHẨM NỔI BẬT</h3>
         <div class="row g-3 mt-3">
-            @foreach (var item in Model.Skip(10).Take(10))
+            @foreach (var img in featuredProducts)
             {
-                <div class="col-6 col-md-3 col-lg-2-4" data-aos="zoom-in" data-aos-delay="150">
-                    <div class="product-card">
-                        <a asp-controller="SanPham" asp-action="Details" asp-route-id="@item.MaSP">
-                            <img src="~/image/" alt="@item.TenSP" />
-                        </a>
-                        <div class="p-2">
-                            <div class="brand-small">@item.HangGiay?.TenHang</div>
-                            <div>@item.TenSP</div>
-                            <div>
-                                <span class="price">@item.Gia.ToString("N0") ₫</span>
-                            </div>
+                var price = rand.Next(2000000, 6000000);
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card text-center border-0 shadow-sm h-100">
+                        <img src="@img" class="card-img-top p-3" style="height:200px; object-fit:contain;" />
+                        <div class="card-body">
+                            <p class="fw-semibold">Giày cao cấp chính hãng</p>
+                            <p class="text-danger fw-bold">@string.Format("{0:N0}₫", price)</p>
+                            <button class="btn btn-outline-danger btn-sm"
+                                    onclick="showProductDetail('Giày cao cấp chính hãng', 'Giày demo', 'Sản phẩm nổi bật', @price, '@img')">
+                                Xem chi tiết
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm">Thêm vào giỏ </button>
                         </div>
                     </div>
                 </div>
             }
         </div>
+
     </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script> AOS.init({ duration: 1000, once: true }); </script>
-</body>
-</html>
-
-
-    <!-- THƯƠNG HIỆU NỔI BẬT -->
-    <section class="container my-5" data-aos="fade-up">
-        <h3 class="section-title">THƯƠNG HIỆU NỔI BẬT</h3>
-        <span class="section-underline"></span>
-        <div class="row g-3 mt-3">
-            @foreach (var brand in products.Keys)
-            {
-                <div class="col-6 col-md-3" data-aos="flip-left" data-aos-delay="200">
-                    <div class="product-card p-3">
-                        <img src="@products[brand].FirstOrDefault()" alt="@brand" />
-                        <h6 class="text-center mt-2">@brand</h6>
-                    </div>
-                </div>
-            }
+    <!-- 🔵 THƯƠNG HIỆU NỔI BẬT -->
+    <section class="my-5 text-center">
+        <h3 class="fw-bold">THƯƠNG HIỆU NỔI BẬT</h3>
+        <div class="d-flex justify-content-center gap-5 mt-4 flex-wrap align-items-center">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg" alt="Nike" style="height:70px;" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg" alt="Adidas" style="height:70px;" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Puma_Logo.svg" alt="Puma" style="height:70px;" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d2/Sport_icon.png" alt="Thể Thao" style="height:70px;" />
         </div>
     </section>
 
-    <!-- KHÁCH HÀNG -->
-    <section class="container my-5" data-aos="fade-up">
+
+    <!-- 💬 KHÁCH HÀNG ĐÁNH GIÁ -->
+    <div class="container my-5">
         <h3 class="section-title">KHÁCH HÀNG NÓI GÌ VỀ MYSHOES.VN</h3>
-        <span class="section-underline"></span>
         <div class="row g-4 mt-4">
             @for (int i = 1; i <= 4; i++)
             {
-                <div class="col-md-3" data-aos="fade-up" data-aos-delay="@(i * 150)">
+                <div class="col-md-3 col-6">
                     <div class="testimonial-card">
-                        <img src="https://myshoes.vn/image/cache/catalog/customers/customer-@i-500x500.jpg" alt="kh@i" />
-                        <p class="text-muted small">Mua hàng ở MyShoes rất ưng, hàng chính hãng, giao nhanh và dịch vụ tốt.</p>
-                        <p class="fw-semibold mb-0">- Khách hàng @i -</p>
+                        <img src="https://myshoes.vn/image/cache/catalog/customers/customer-@i-500x500.jpg" alt="customer" />
+                        <p class="small text-muted">“Mua hàng ở MyShoes.vn rất ưng ý — giao nhanh, hàng chính hãng, chất lượng tốt!”</p>
+                        <p class="fw-semibold mb-0">Khách hàng @i</p>
+                        <div class="text-warning mt-1">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                        </div>
                     </div>
                 </div>
             }
         </div>
-    </section>
+    </div>
+    <!-- Nút điều hướng -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
 
-    <!-- Scripts -->
+    <!-- Chấm trượt -->
+    <div class="carousel-indicators mt-3">
+        @for (int i = 0; i < 4; i++)
+        {
+            var active = i == 0 ? "class=active aria-current=true" : "";
+            <button type="button" data-bs-target="#testimonialCarousel" data-bs-slide-to="@i" @Html.Raw(active) aria-label="Slide @(i + 1)"></button>
+        }
+    </div>
+    </div>
+    </div>
+    <!-- 💬 Modal Xem Chi Tiết -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Chi tiết sản phẩm</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body d-flex flex-column flex-md-row gap-3">
+                    <img id="modalImg" src="" class="img-fluid rounded shadow-sm" style="max-width:300px;" />
+                    <div>
+                        <h4 id="modalTenSP"></h4>
+                        <p class="text-muted" id="modalHang"></p>
+                        <p id="modalMoTa"></p>
+                        <p class="text-danger fs-5 fw-bold" id="modalGia"></p>
+                        <div class="mt-3">
+                            <button class="btn btn-danger">Mua ngay</button>
+                            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+
+    <!-- ✅ Đưa modal vào TRONG body -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-darkblue text-white">
+                    <h5 class="modal-title" id="productModalLabel">Chi tiết sản phẩm</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex flex-column flex-md-row align-items-center gap-3">
+                    <img id="modalImg" src="" class="img-fluid rounded shadow-sm" style="max-width:300px;" alt="">
+                    <div>
+                        <h4 id="modalTenSP"></h4>
+                        <p class="text-muted" id="modalHang"></p>
+                        <p id="modalMoTa"></p>
+                        <p><strong class="text-danger fs-5" id="modalGia"></strong></p>
+                        <a id="modalLink" href="#" class="btn btn-danger mt-2">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Modal chi tiết sản phẩm (chung cho tất cả) -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Chi tiết sản phẩm</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 text-center">
+                            <img id="modalImage" src="" class="img-fluid rounded" style="max-height:380px; object-fit:contain;" />
+                        </div>
+                        <div class="col-md-6">
+                            <h4 id="modalName" class="fw-bold"></h4>
+                            <p><strong>Thương hiệu:</strong> <span id="modalBrand"></span></p>
+                            <p id="modalDesc"></p>
+                            <h5 class="text-danger fw-bold" id="modalPrice"></h5>
+
+                            <div class="mt-3 d-flex gap-2">
+                                <button class="btn btn-outline-primary flex-fill" id="btnAddToCart">
+                                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                                </button>
+                                <button class="btn btn-danger flex-fill" id="btnBuyNow">
+                                    <i class="bi bi-lightning-charge"></i> Mua ngay
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 🔧 Script -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({
-            duration: 1000, // thời gian animation
-            once: true      // chỉ chạy 1 lần khi cuộn vào
-        });
+        function showProductDetail(ten, hang, mota, gia, img) {
+            document.getElementById("modalTenSP").textContent = ten;
+            document.getElementById("modalHang").textContent = "Thương hiệu: " + hang;
+            document.getElementById("modalMoTa").textContent = mota;
+            document.getElementById("modalGia").textContent = gia;
+            document.getElementById("modalImg").src = img;
+
+            const modal = new bootstrap.Modal(document.getElementById("productModal"));
+            modal.show();
+        }
+          // xử lý nút giỏ hàng & mua ngay
+          document.getElementById("btnAddToCart").onclick = function () {
+            alert("✅ Đã thêm '" + name + "' vào giỏ hàng!");
+          };
+          document.getElementById("btnBuyNow").onclick = function () {
+            alert("🛒 Bạn chọn mua ngay: " + name);
+          };
     </script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanGiay.Models;
+using WebBanGiay.Helpers;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace WebBanGiay.Controllers
 {
@@ -12,51 +15,47 @@ namespace WebBanGiay.Controllers
             _context = context;
         }
 
-        // 🏠 Trang danh sách sản phẩm
+        // ✅ Danh sách sản phẩm
         public IActionResult Index()
         {
-            var dsSanPham = _context.SanPhams
-                .Include(sp => sp.Loai)
-                .Include(sp => sp.HangGiay)
+            var sanPhams = _context.SanPhams
+                .Include(s => s.HangGiay)
+                .Include(s => s.Loai)
                 .ToList();
-            return View(dsSanPham);
+
+            return View(sanPhams);
         }
 
-        // 🔍 Trang chi tiết (HTML - fallback)
-        public IActionResult Details(int id)
-        {
-            var sanPham = _context.SanPhams
-                .Include(sp => sp.Loai)
-                .Include(sp => sp.HangGiay)
-                .FirstOrDefault(sp => sp.MaSP == id);
-
-            if (sanPham == null) return NotFound();
-
-            return View(sanPham);
-        }
-
-        // 🔍 Trả JSON cho modal
-        [HttpGet]
-        public IActionResult DetailsJson(int id)
+        // ✅ Chi tiết sản phẩm
+        public IActionResult ChiTiet(int id)
         {
             var sp = _context.SanPhams
-                .Include(s => s.Loai)
                 .Include(s => s.HangGiay)
-                .Where(s => s.MaSP == id)
-                .Select(s => new
-                {
-                    s.MaSP,
-                    s.TenSP,
-                    s.MoTa,
-                    s.HinhAnh,
-                    s.Gia,
-                    Loai = s.Loai.TenLoai,
-                    Hang = s.HangGiay.TenHang
-                })
-                .FirstOrDefault();
+                .Include(s => s.Loai)
+                .FirstOrDefault(s => s.MaSP == id);
 
+            if (sp == null)
+                return NotFound();
+
+            return View(sp);
+        }
+
+        // ✅ Thêm sản phẩm vào giỏ
+        [HttpPost]
+        public IActionResult AddToCart(int id, int qty = 1, string size = "38")
+        {
+            var sp = _context.SanPhams.Find(id);
             if (sp == null) return NotFound();
-            return Json(sp);
+
+            var cart = HttpContext.Session.GetObjectFromJson<List<int>>("Cart") ?? new List<int>();
+
+            for (int i = 0; i < qty; i++)
+                cart.Add(id);
+
+            HttpContext.Session.SetObjectAsJson("Cart", cart);
+
+            TempData["msg"] = $"{sp.TenSP} đã được thêm vào giỏ hàng.";
+            return RedirectToAction("ChiTiet", new { id });
         }
     }
 }

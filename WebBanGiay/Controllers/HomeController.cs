@@ -1,25 +1,23 @@
-﻿using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebBanGiay.Models;
 
 namespace WebBanGiay.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
         private readonly IWebHostEnvironment _env;
 
-        public HomeController(ILogger<HomeController> logger, IWebHostEnvironment env)
+        public HomeController(IWebHostEnvironment env)
         {
-            _logger = logger;
             _env = env;
         }
-
         public IActionResult Index()
         {
             string[] brandFolders = { "Nike", "Adidas", "Puma", "TheThao" };
-            var allProducts = new Dictionary<string, List<string>>();
+            var allImages = new List<string>();
 
+            // Lấy toàn bộ ảnh từ 4 thư mục
             foreach (var brand in brandFolders)
             {
                 string path = Path.Combine(_env.WebRootPath, "image", brand);
@@ -30,43 +28,22 @@ namespace WebBanGiay.Controllers
                         .Select(f => $"/image/{brand}/{Path.GetFileName(f)}")
                         .ToList();
 
-                    allProducts[brand] = files;
-                }
-                else
-                {
-                    allProducts[brand] = new List<string>();
+                    allImages.AddRange(files);
                 }
             }
 
-            // ✅ Gán vào ViewBag
-            ViewBag.Products = allProducts;
+            // Trộn ngẫu nhiên
+            var random = new Random();
+            allImages = allImages.OrderBy(x => random.Next()).ToList();
 
-            // In ra console để kiểm tra
-            Console.WriteLine($"Loaded {allProducts.Sum(p => p.Value.Count)} ảnh từ thư mục image/");
-            return View();
-        }
+            // Lấy 8 sản phẩm đầu làm "sản phẩm mới"
+            var newProducts = allImages.Take(8).ToList();
 
+            // Lấy 8 sản phẩm tiếp theo làm "sản phẩm nổi bật"
+            var featuredProducts = allImages.Skip(8).Take(8).ToList();
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-        public IActionResult ChiTiet(string brand, string file)
-        {
-            if (string.IsNullOrEmpty(brand) || string.IsNullOrEmpty(file))
-                return NotFound();
-
-            var imagePath = $"/image/{brand}/{file}";
-            ViewBag.Brand = brand;
-            ViewBag.Image = imagePath;
-            ViewBag.Description = $"Đây là đôi giày {brand} chính hãng, chất lượng cao, được nhiều người yêu thích.";
-            ViewBag.Price = "3.490.000₫";
+            ViewBag.NewProducts = newProducts;
+            ViewBag.FeaturedProducts = featuredProducts;
 
             return View();
         }

@@ -1,22 +1,235 @@
-html {
-  font-size: 14px;
+﻿body {
+    background: #fff;
+    font-family: 'Segoe UI', sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+/* ==== HEADER ==== */
+.bg-darkblue {
+    background-color: #0b3d91; /* màu xanh đậm như MyShoes */
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.header-main .nav-link {
+    color: white !important;
+    font-weight: 500;
+    text-transform: capitalize;
+    padding: 6px 15px;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+    .header-main .nav-link:hover {
+        color: #ffd700 !important;
+    }
+
+/* Logo + search */
+.top-bar img {
+    height: 40px;
 }
 
-body {
-  margin-bottom: 60px;
+.search-bar input {
+    border-radius: 30px;
+}
+
+.search-bar button {
+    border-radius: 30px;
+}
+
+/* ==== BODY ==== */
+main {
+    min-height: 70vh;
+    background-color: #fff;
+}
+
+/* ==== FOOTER ==== */
+.footer {
+    background-color: #f8f9fa;
+    color: #333;
+    padding-top: 40px;
+}
+
+.container-footer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 30px;
+    padding: 0 40px;
+}
+
+.footer-column h3 {
+    font-size: 1rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+    color: #0b3d91;
+    text-transform: uppercase;
+}
+
+.footer-column ul {
+    list-style: none;
+    padding: 0;
+}
+
+    .footer-column ul li {
+        margin-bottom: 6px;
+    }
+
+        .footer-column ul li a {
+            color: #555;
+            text-decoration: none;
+        }
+
+            .footer-column ul li a:hover {
+                color: #0b3d91;
+                text-decoration: underline;
+            }
+
+.footer-info img {
+    height: 40px;
+    margin-bottom: 10px;
+}
+
+.footer-bottom {
+    background-color: #0b3d91;
+    color: white;
+}
+
+/* ==== HIỆU ỨNG ==== */
+.animate-fade {
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* ===== Hiệu ứng ===== */
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade {
+    animation: fadeInUp 0.7s ease forwards;
+    opacity: 0;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background-color: #0a3a73;
+    color: white;
+    padding: 50px 0 20px 0;
+}
+
+.container-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.footer-column {
+    flex: 1;
+    min-width: 220px;
+    margin: 15px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+    .footer-column.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .footer-column h3 {
+        font-size: 16px;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        border-bottom: 2px solid #e74c3c;
+        display: inline-block;
+        padding-bottom: 5px;
+    }
+
+.footer-info {
+    display: flex;
+    gap: 15px;
+}
+
+    .footer-info img {
+        width: 85px;
+        height: auto;
+        border-radius: 4px;
+    }
+
+    .footer-info p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+.footer-column ul {
+    list-style: none;
+    padding: 0;
+}
+
+    .footer-column ul li {
+        margin-bottom: 8px;
+    }
+
+        .footer-column ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+            .footer-column ul li a:hover {
+                color: #ffd700;
+            }
+
+.footer-cert img {
+    display: block;
+    width: 150px;
+    margin-bottom: 10px;
+    transition: transform 0.3s;
+}
+
+    .footer-cert img:hover {
+        transform: scale(1.05);
+    }
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 14px;
+    color: #ccc;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .footer-info {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .footer-column {
+        text-align: center;
+    }
+
+    .container-footer {
+        flex-direction: column;
+        align-items: center;
+    }
 }
