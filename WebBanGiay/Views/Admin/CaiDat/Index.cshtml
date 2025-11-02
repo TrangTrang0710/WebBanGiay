@@ -1,0 +1,96 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Cài đặt";
+}
+
+<div class="content-card">
+    <h2 class="mb-4">
+        <i class="bi bi-gear me-2"></i>
+        Cài đặt hệ thống
+    </h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thông tin hệ thống</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%">Tên hệ thống</th>
+                            <td>MyShoes.vn - Quản lý bán giày</td>
+                        </tr>
+                        <tr>
+                            <th>Phiên bản</th>
+                            <td>1.0.0</td>
+                        </tr>
+                        <tr>
+                            <th>Framework</th>
+                            <td>.NET 8.0</td>
+                        </tr>
+                        <tr>
+                            <th>Database</th>
+                            <td>SQL Server</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày cài đặt</th>
+                            <td>@DateTime.Now.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Cài đặt chung</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên cửa hàng</label>
+                        <input type="text" class="form-control" value="MyShoes.vn" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email liên hệ</label>
+                        <input type="email" class="form-control" value="contact@myshoes.vn" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" class="form-control" value="0909009009" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ</label>
+                        <textarea class="form-control" rows="3">249 Xã Đàn, Hà Nội</textarea>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Lưu cài đặt
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Hỗ trợ</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Hotline:</strong> 0909009009</p>
+                    <p><strong>Email:</strong> support@myshoes.vn</p>
+                    <p><strong>Website:</strong> www.myshoes.vn</p>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thông tin bản quyền</h5>
+                </div>
+                <div class="card-body">
+                    <p>© 2025 MyShoes.vn</p>
+                    <p>Tất cả quyền được bảo lưu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,76 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+@model WebBanGiay.Models.SanPham
+
+<div class="content-card">
+    <h2 class="mb-4">
+        <i class="bi bi-plus-circle me-2"></i>
+        Thêm sản phẩm mới
+    </h2>
+
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-3">
+                    <label asp-for="TenSP" class="form-label">Tên sản phẩm *</label>
+                    <input asp-for="TenSP" class="form-control" required />
+                    <span asp-validation-for="TenSP" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Gia" class="form-label">Giá (đồng) *</label>
+                    <input asp-for="Gia" type="number" step="1000" class="form-control" required />
+                    <span asp-validation-for="Gia" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MoTa" class="form-label">Mô tả</label>
+                    <textarea asp-for="MoTa" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="MoTa" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HinhAnh" class="form-label">Đường dẫn hình ảnh</label>
+                    <input asp-for="HinhAnh" class="form-control" />
+                    <span asp-validation-for="HinhAnh" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SoLuongTon" class="form-label">Số lượng tồn *</label>
+                    <input asp-for="SoLuongTon" type="number" class="form-control" required />
+                    <span asp-validation-for="SoLuongTon" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaLoai" class="form-label">Loại *</label>
+                        <select asp-for="MaLoai" class="form-select" asp-items="ViewBag.Loais as SelectList" required>
+                            <option value="">-- Chọn loại --</option>
+                        </select>
+                        <span asp-validation-for="MaLoai" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaHang" class="form-label">Hãng *</label>
+                        <select asp-for="MaHang" class="form-select" asp-items="ViewBag.HangGiays as SelectList" required>
+                            <option value="">-- Chọn hãng --</option>
+                        </select>
+                        <span asp-validation-for="MaHang" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Lưu
+                    </button>
+                    <a href="/Admin/SanPham" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+

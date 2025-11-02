@@ -16,39 +16,43 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     //.AddDefaultTokenProviders()
     //.AddDefaultUI();
 
-// ===== Cookie redirect rules =====
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Identity/Account/Login";
-    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+// ===== Authentication =====
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
 
-    options.Events = new CookieAuthenticationEvents
+        // ===== Cookie redirect rules =====
+        options.Events = new CookieAuthenticationEvents
     {
         // Chuy?n h??ng khi CH?A ??ng nh?p
         OnRedirectToLogin = ctx =>
         {
             if (IsAjaxOrApi(ctx.Request))
             {
-                // AJAX/API => tr? 401 ?? JS t? x? lı (hi?n popup / redirect có returnUrl)
+                // AJAX/API => tr? 401 ?? JS t? x? lï¿½ (hi?n popup / redirect cï¿½ returnUrl)
                 ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 return Task.CompletedTask;
             }
 
-            // Non-GET (POST/PUT/DELETE) => tránh l?i 405 sau khi login xong
+            // Non-GET (POST/PUT/DELETE) => trï¿½nh l?i 405 sau khi login xong
             if (!HttpMethods.IsGet(ctx.Request.Method))
             {
-                var safeReturn = "/cart"; // ho?c dùng ctx.Request.Headers["Referer"]
+                var safeReturn = "/cart"; // ho?c dï¿½ng ctx.Request.Headers["Referer"]
                 var login = $"{options.LoginPath}?returnUrl={Uri.EscapeDataString(safeReturn)}";
                 ctx.Response.Redirect(login);
                 return Task.CompletedTask;
             }
 
-            // GET bình th??ng => c? 302 t?i trang login m?c ??nh
+            // GET bï¿½nh th??ng => c? 302 t?i trang login m?c ??nh
             ctx.Response.Redirect(ctx.RedirectUri);
             return Task.CompletedTask;
         },
 
-        // Chuy?n h??ng khi KHÔNG ?? quy?n
+        // Chuy?n h??ng khi KHï¿½NG ?? quy?n
         OnRedirectToAccessDenied = ctx =>
         {
             if (IsAjaxOrApi(ctx.Request))
@@ -60,7 +64,7 @@ builder.Services.ConfigureApplicationCookie(options =>
             return Task.CompletedTask;
         }
     };
-});
+    });
 
 // Helper nh?n di?n AJAX/API
 static bool IsAjaxOrApi(HttpRequest req)
@@ -70,11 +74,11 @@ static bool IsAjaxOrApi(HttpRequest req)
         && string.Equals(xhr, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
         return true;
 
-    // 2) Client yêu c?u JSON (fetch/axios hi?n ??i)
+    // 2) Client yï¿½u c?u JSON (fetch/axios hi?n ??i)
     if (req.Headers.Accept.Any(a => a.Contains("application/json", StringComparison.OrdinalIgnoreCase)))
         return true;
 
-    // 3) ???ng d?n API riêng (n?u có)
+    // 3) ???ng d?n API riï¿½ng (n?u cï¿½)
     if (req.Path.StartsWithSegments("/api"))
         return true;
 
@@ -82,10 +86,15 @@ static bool IsAjaxOrApi(HttpRequest req)
 }
 
 // ===== MVC + Razor Pages =====
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Cáº¥u hÃ¬nh view locations Ä‘á»ƒ tÃ¬m view trong Views/Admin thay vÃ¬ Areas
+    object value = options.ViewLocationFormats.Add("/Views/Admin/{0}.cshtml");
+    options.ViewLocationFormats.Add("/Views/Admin/{1}/{0}.cshtml");
+});
 builder.Services.AddRazorPages();
 
-// ===== Session (tu?: n?u gi? dùng DB r?i thì có th? b?) =====
+// ===== Session (tu?: n?u gi? dï¿½ng DB r?i thï¿½ cï¿½ th? b?) =====
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
 {
@@ -94,7 +103,7 @@ builder.Services.AddSession(o =>
     o.Cookie.IsEssential = true;
 });
 
-// ===== DI cho CartService (n?u dùng) =====
+// ===== DI cho CartService (n?u dï¿½ng) =====
 // builder.Services.AddScoped<ICartService, CartService>();
 
 var app = builder.Build();
@@ -121,18 +130,27 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseSession();          // n?u dùng session, ?? tr??c endpoints
+app.UseSession();          // n?u dï¿½ng session, ?? tr??c endpoints
 app.UseAuthentication();
 app.UseAuthorization();
 
 // ===== Endpoints =====
 app.MapRazorPages(); // cho /Identity/Account/* (Default UI)
+
+// Route cho Admin controllers - Ä‘áº·t trÆ°á»›c Ä‘á»ƒ Æ°u tiÃªn
+// KHÃ”NG dÃ¹ng area Ä‘á»ƒ view tÃ¬m trong Views/Admin thay vÃ¬ Areas/Admin/Views
+app.MapControllerRoute(
+    name: "admin",
+    pattern: "Admin/{controller}/{action=Index}/{id?}");
+
 app.MapControllers();
 
+// Route cho Areas
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
+// Route máº·c Ä‘á»‹nh cho controllers thÆ°á»ng
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

@@ -1,0 +1,51 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Quản lý Loại";
+}
+@model IEnumerable<WebBanGiay.Models.Loai>
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-folder me-2"></i>
+            Quản lý Loại
+        </h2>
+        <a href="/Admin/Loai/Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Thêm loại
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Mã loại</th>
+                    <th>Tên loại</th>
+                    <th>Số sản phẩm</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.MaLoai</td>
+                        <td><strong>@item.TenLoai</strong></td>
+                        <td>
+                            <span class="badge bg-info">@item.SanPhams?.Count() sản phẩm</span>
+                        </td>
+                        <td>
+                            <a href="/Admin/Loai/Edit/@item.MaLoai" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="/Admin/Loai/Delete/@item.MaLoai" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

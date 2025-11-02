@@ -1,0 +1,54 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+@model WebBanGiay.Models.SanPham
+
+<div class="content-card">
+    <h2 class="mb-4 text-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Xác nhận xóa sản phẩm
+    </h2>
+
+    <div class="alert alert-warning">
+        <strong>Bạn có chắc chắn muốn xóa sản phẩm này?</strong>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table table-bordered">
+                <tr>
+                    <th>Mã sản phẩm</th>
+                    <td>@Model.MaSP</td>
+                </tr>
+                <tr>
+                    <th>Tên sản phẩm</th>
+                    <td><strong>@Model.TenSP</strong></td>
+                </tr>
+                <tr>
+                    <th>Giá</th>
+                    <td>@Model.Gia.ToString("N0") đ</td>
+                </tr>
+                <tr>
+                    <th>Loại</th>
+                    <td>@Model.Loai?.TenLoai</td>
+                </tr>
+                <tr>
+                    <th>Hãng</th>
+                    <td>@Model.HangGiay?.TenHang</td>
+                </tr>
+            </table>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="MaSP" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i>Xóa
+                </button>
+                <a href="/Admin/SanPham" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Hủy
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+

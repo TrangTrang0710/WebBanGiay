@@ -1,0 +1,50 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Xóa người dùng";
+}
+@model WebBanGiay.Models.NguoiDung
+
+<div class="content-card">
+    <h2 class="mb-4 text-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Xác nhận xóa người dùng
+    </h2>
+
+    <div class="alert alert-warning">
+        <strong>Bạn có chắc chắn muốn xóa người dùng này?</strong>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table table-bordered">
+                <tr>
+                    <th>Mã người dùng</th>
+                    <td>@Model.MaNguoiDung</td>
+                </tr>
+                <tr>
+                    <th>Họ tên</th>
+                    <td><strong>@Model.HoTen</strong></td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td>@Model.Email</td>
+                </tr>
+                <tr>
+                    <th>Số đơn hàng</th>
+                    <td>@Model.DonHangs?.Count() đơn</td>
+                </tr>
+            </table>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="MaNguoiDung" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i>Xóa
+                </button>
+                <a href="/Admin/NguoiDung" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Hủy
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+

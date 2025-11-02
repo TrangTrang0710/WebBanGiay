@@ -1,0 +1,36 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Sửa loại";
+}
+@model WebBanGiay.Models.Loai
+
+<div class="content-card">
+    <h2 class="mb-4">
+        <i class="bi bi-pencil me-2"></i>
+        Sửa loại
+    </h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="MaLoai" />
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="TenLoai" class="form-label">Tên loại *</label>
+                    <input asp-for="TenLoai" class="form-control" required />
+                    <span asp-validation-for="TenLoai" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Lưu
+                    </button>
+                    <a href="/Admin/Loai" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+

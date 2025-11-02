@@ -1,0 +1,40 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Thêm hãng giày";
+}
+@model WebBanGiay.Models.HangGiay
+
+<div class="content-card">
+    <h2 class="mb-4">
+        <i class="bi bi-plus-circle me-2"></i>
+        Thêm hãng giày mới
+    </h2>
+
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="TenHang" class="form-label">Tên hãng *</label>
+                    <input asp-for="TenHang" class="form-control" required />
+                    <span asp-validation-for="TenHang" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="QuocGia" class="form-label">Quốc gia</label>
+                    <input asp-for="QuocGia" class="form-control" />
+                    <span asp-validation-for="QuocGia" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Lưu
+                    </button>
+                    <a href="/Admin/HangGiay" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+

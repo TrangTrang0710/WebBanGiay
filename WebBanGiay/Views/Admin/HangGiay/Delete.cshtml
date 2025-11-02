@@ -1,0 +1,54 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Xóa hãng giày";
+}
+@model WebBanGiay.Models.HangGiay
+
+<div class="content-card">
+    <h2 class="mb-4 text-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Xác nhận xóa hãng giày
+    </h2>
+
+    <div class="alert alert-warning">
+        <strong>Bạn có chắc chắn muốn xóa hãng giày này?</strong>
+        @if (Model.SanPhams?.Count() > 0)
+        {
+            <p class="mt-2 text-danger">Cảnh báo: Hãng này có @Model.SanPhams.Count() sản phẩm. Xóa hãng có thể ảnh hưởng đến các sản phẩm.</p>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table table-bordered">
+                <tr>
+                    <th>Mã hãng</th>
+                    <td>@Model.MaHang</td>
+                </tr>
+                <tr>
+                    <th>Tên hãng</th>
+                    <td><strong>@Model.TenHang</strong></td>
+                </tr>
+                <tr>
+                    <th>Quốc gia</th>
+                    <td>@Model.QuocGia</td>
+                </tr>
+                <tr>
+                    <th>Số sản phẩm</th>
+                    <td>@Model.SanPhams?.Count()</td>
+                </tr>
+            </table>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="MaHang" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i>Xóa
+                </button>
+                <a href="/Admin/HangGiay" class="btn btn-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Hủy
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
