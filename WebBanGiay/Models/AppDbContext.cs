@@ -1,12 +1,21 @@
-﻿using System.Collections.Generic;
-using System.Reflection.Emit;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 namespace WebBanGiay.Models
 {
-    public class AppDbContext : DbContext
+    // ✅ ApplicationUser: kế thừa IdentityUser, thêm trường FullName
+    public class ApplicationUser : IdentityUser
+    {
+        public string? FullName { get; set; }
+    }
+
+    // ✅ AppDbContext: kế thừa IdentityDbContext<ApplicationUser>
+    public class AppDbContext : IdentityDbContext<IdentityUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+        // Các bảng khác của web bán giày
         public DbSet<NguoiDung> NguoiDungs { get; set; }
         public DbSet<SanPham> SanPhams { get; set; }
         public DbSet<Loai> Loais { get; set; }
@@ -16,7 +25,7 @@ namespace WebBanGiay.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(modelBuilder); // 👈 bắt buộc khi dùng Identity
 
             // === SEED DỮ LIỆU MẪU ===
 
@@ -34,29 +43,23 @@ namespace WebBanGiay.Models
                 new Loai { MaLoai = 3, TenLoai = "Giày sneaker" }
             );
 
-            // Người dùng
-            modelBuilder.Entity<NguoiDung>().HasData(
-                new NguoiDung
-                {
-                    MaNguoiDung = 1,
-                    HoTen = "Quản trị viên",
-                    Email = "admin@myshoes.vn",
-                    MatKhau = "123456",
-                    DienThoai = "0909009009",
-                    DiaChi = "TP. Hồ Chí Minh",
-                    LaAdmin = true
-                },
-                new NguoiDung
-                {
-                    MaNguoiDung = 2,
-                    HoTen = "Nguyễn Văn A",
-                    Email = "vana@gmail.com",
-                    MatKhau = "123456",
-                    DienThoai = "0911222333",
-                    DiaChi = "Hà Nội",
-                    LaAdmin = false
-                }
-            );
+            // Người dùng mẫu (nếu muốn seed user cứng)
+            // Lưu ý: password hash phải dùng PasswordHasher khi seed IdentityUser
+            var hasher = new PasswordHasher<ApplicationUser>();
+            var admin = new ApplicationUser
+            {
+                Id = "1", // phải có Id cố định khi seed IdentityUser
+                UserName = "admin@myshoes.vn",
+                NormalizedUserName = "ADMIN@MYSHOES.VN",
+                Email = "admin@myshoes.vn",
+                NormalizedEmail = "ADMIN@MYSHOES.VN",
+                EmailConfirmed = true,
+                FullName = "Quản trị viên",
+                SecurityStamp = string.Empty
+            };
+            admin.PasswordHash = hasher.HashPassword(admin, "123456"); // mật khẩu admin
+
+            modelBuilder.Entity<ApplicationUser>().HasData(admin);
 
             // Sản phẩm
             modelBuilder.Entity<SanPham>().HasData(
@@ -92,7 +95,7 @@ namespace WebBanGiay.Models
                 }
             );
 
-            // Đơn hàng
+            // Đơn hàng & chi tiết đơn hàng
             modelBuilder.Entity<DonHang>().HasData(
                 new DonHang
                 {
@@ -100,11 +103,9 @@ namespace WebBanGiay.Models
                     NgayDat = DateTime.Now,
                     TongTien = 7500000,
                     TrangThai = "Hoàn thành",
-                    MaNguoiDung = 2
+                    MaNguoiDung = 1 // gán admin cho đơn hàng mẫu
                 }
             );
-
-            // Chi tiết đơn hàng
             modelBuilder.Entity<ChiTietDonHang>().HasData(
                 new ChiTietDonHang { MaCTDH = 1, MaDonHang = 1, MaSP = 1, SoLuong = 1, DonGia = 3500000 },
                 new ChiTietDonHang { MaCTDH = 2, MaDonHang = 1, MaSP = 2, SoLuong = 1, DonGia = 4000000 }
@@ -112,4 +113,3 @@ namespace WebBanGiay.Models
         }
     }
 }
-

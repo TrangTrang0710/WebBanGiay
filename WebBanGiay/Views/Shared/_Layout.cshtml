@@ -1,11 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <title>@ViewData["Title"] - MyShoes.vn</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Bootstrap + Icon -->
+    <!-- Bootstrap + Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
 
@@ -13,7 +17,46 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
-        /* ===== FOOTER STYLE ===== */
+        /* ===== HEADER ===== */
+        .top-bar {
+            background-color: #082c5b;
+            color: #fff;
+        }
+
+            .top-bar a {
+                color: #fff;
+                text-decoration: none;
+                transition: color 0.3s;
+            }
+
+                .top-bar a:hover {
+                    color: #fcb800;
+                }
+
+            .top-bar .small {
+                color: #d0d8e0;
+            }
+
+        .nav-menu {
+            background-color: #082c5b;
+            padding: 0.5rem 0;
+        }
+
+            .nav-menu .nav-link {
+                color: #fff;
+                font-weight: 500;
+                transition: color 0.3s;
+            }
+
+                .nav-menu .nav-link:hover {
+                    color: #fcb800;
+                }
+
+            .nav-menu .badge {
+                font-size: 0.7rem;
+            }
+
+        /* ===== FOOTER ===== */
         .footer {
             background-color: #082c5b;
             color: #fff;
@@ -24,6 +67,7 @@
             .footer a {
                 color: #d0d8e0;
                 text-decoration: none;
+                transition: color 0.3s;
             }
 
                 .footer a:hover {
@@ -59,25 +103,42 @@
             }
 
         .footer-bottom {
-            background: #061f45;
+            background: #082c5b;
             padding: 15px 0;
             color: #ccc;
             font-size: 13px;
         }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            z-index: 2000;
+        }
+
+        .toast-body {
+            font-weight: 500;
+        }
+
+        /* ===== SEARCH ===== */
+        .search-bar input.form-control {
+            border-radius: 0.25rem;
+        }
+
+        .search-bar button {
+            border-radius: 0.25rem;
+        }
     </style>
 </head>
-
 <body>
     <!-- ===== HEADER ===== -->
     <header class="header-main">
-        <div class="top-bar bg-primary py-2">
+        <div class="top-bar py-2">
             <div class="container d-flex justify-content-between align-items-center">
                 <!-- Logo -->
                 <a href="/" class="d-flex align-items-center text-white text-decoration-none">
                     <img src="/image/logo-mshoes.png" alt="MyShoes Logo" style="height:32px;" class="me-2" />
                     <div>
                         <span class="fw-bold fs-5">myshoes</span><span class="fw-normal text-warning">.vn</span>
-                        <div class="small text-white-50">Giày chính hãng</div>
+                        <div class="small">Giày chính hãng</div>
                     </div>
                 </a>
 
@@ -89,15 +150,38 @@
                     </form>
                 </div>
 
-                <!-- Account, Cart, Contact -->
+                <!-- Account / Cart / Contact -->
                 <div class="d-flex align-items-center text-white gap-3">
-                    <a href="#" class="text-white small text-decoration-none">
-                        <i class="bi bi-person"></i><br />Đăng nhập / Đăng ký
-                    </a>
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var currentUser = await UserManager.GetUserAsync(User);
+                        var name = currentUser.Email.Split('@')[0];
+                        <div class="text-end">
+                            <span class="d-block">Xin chào, @name!</span>
+                            <a class="text-white text-decoration-none" asp-area="Identity" asp-page="/Account/Logout">
+                                <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-end">
+                            <a class="text-white text-decoration-none d-block" asp-area="Identity" asp-page="/Account/Login">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                            </a>
+                            <a class="text-white text-decoration-none d-block" asp-area="Identity" asp-page="/Account/Register">
+                                <i class="bi bi-person-plus me-1"></i> Đăng ký
+                            </a>
+                        </div>
+                    }
+
+                    <!-- Cart -->
                     <div class="position-relative">
                         <a href="#" class="text-white fs-5"><i class="bi bi-bag"></i></a>
                         <span class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">0</span>
                     </div>
+
+                    <!-- Contact / Blog -->
                     <a href="#" class="text-white small"><i class="bi bi-envelope"></i> Liên hệ</a>
                     <a href="#" class="text-white small"><i class="bi bi-journal-text"></i> Blog</a>
                 </div>
@@ -105,14 +189,14 @@
         </div>
 
         <!-- MENU -->
-        <nav class="nav-menu bg-darkblue py-2">
+        <nav class="nav-menu py-2">
             <div class="container">
                 <ul class="nav justify-content-center">
-                    <li class="nav-item"><a class="nav-link text-white" href="#">Giày Nike <span class="badge bg-success ms-1">New</span></a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="#">Giày Adidas</a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="#">Giày Puma</a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="#">Giày Thể Thao <span class="badge bg-success ms-1">New</span></a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="#">SALE <span class="badge bg-danger ms-1">HOT</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Nike <span class="badge bg-success ms-1">New</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Adidas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Puma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Giày Thể Thao <span class="badge bg-success ms-1">New</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">SALE <span class="badge bg-danger ms-1">HOT</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -197,7 +281,47 @@
         </div>
     </footer>
 
-    <!-- JS -->
+    <!-- ===== TOAST THÔNG BÁO ===== -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        @if (TempData["LoginSuccess"] != null)
+        {
+            <div class="toast align-items-center text-white bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @TempData["LoginSuccess"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["RegisterSuccess"] != null)
+        {
+            <div class="toast align-items-center text-white bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @TempData["RegisterSuccess"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- JS Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', (event) => {
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+            var toastList = toastElList.map(function (toastEl) {
+                return new bootstrap.Toast(toastEl, { delay: 3000 });
+            });
+            toastList.forEach(toast => toast.show());
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 </html>
