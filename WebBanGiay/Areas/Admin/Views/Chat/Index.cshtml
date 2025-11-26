@@ -1,0 +1,187 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Hỗ trợ khách hàng";
+}
+
+<div class="row g-0 shadow-sm" style="height: 85vh; border: 1px solid #dee2e6; border-radius: 8px; background: #fff; overflow: hidden;">
+
+    <!-- CỘT TRÁI -->
+    <div class="col-md-3 border-end d-flex flex-column h-100 bg-white">
+        <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people-fill me-2"></i>Khách hàng</h6>
+        </div>
+
+        <div class="list-group list-group-flush flex-grow-1 overflow-auto" id="userList">
+            @if (ViewBag.Users != null)
+            {
+                foreach (var user in ViewBag.Users)
+                {
+                    var u = (dynamic)user;
+                    bool hasUnread = u.Unread > 0; // Kiểm tra có tin chưa đọc không
+
+                    <a href="#" class="list-group-item list-group-item-action user-item d-flex justify-content-between align-items-center py-3"
+                       id="user-item-@u.Id"
+                       data-id="@u.Id"
+                       onclick="selectUser(this, '@u.Id', '@u.Name')">
+
+                        <div class="d-flex align-items-center" style="overflow: visible;">
+                            <!-- overflow: visible để chấm đỏ không bị cắt -->
+                            <!-- Avatar Container -->
+                            <div class="position-relative me-3 flex-shrink-0">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                    <i class="bi bi-person-fill fs-5 text-secondary"></i>
+                                </div>
+
+                                <!-- CHẤM ĐỎ (Sửa CSS lại cho dễ nhìn) -->
+                                <span id="badge-@u.Id" class="position-absolute bg-danger border border-white rounded-circle @(hasUnread ? "" : "d-none")"
+                                      style="width: 12px; height: 12px; top: 0; right: 0;">
+                                </span>
+                            </div>
+
+                            <div class="text-truncate" style="max-width: 140px;">
+                                <div class="fw-bold text-dark text-truncate small">@u.Name</div>
+                                <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">@u.Email</small>
+                            </div>
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI -->
+    <div class="col-md-9 d-flex flex-column h-100">
+        <div class="p-3 border-bottom bg-white d-flex align-items-center shadow-sm" style="height: 65px; flex-shrink: 0;">
+            <h6 class="mb-0 fw-bold text-dark" id="chatHeader">
+                <i class="bi bi-chat-square-dots me-2 text-muted"></i>Chọn khách hàng để bắt đầu
+            </h6>
+        </div>
+
+        <div id="adminChatArea" class="flex-grow-1 p-4 overflow-auto bg-light" style="height: 0px;">
+            <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted opacity-50">
+                <i class="bi bi-chat-left-text fs-1 mb-2"></i>
+                <p>Chưa có nội dung hội thoại</p>
+            </div>
+        </div>
+
+        <div class="p-3 bg-white border-top" style="flex-shrink: 0;">
+            <div class="input-group">
+                <input type="hidden" id="currentUserId" />
+                <input type="text" id="adminMessageInput" class="form-control bg-light border-end-0" placeholder="Nhập tin nhắn trả lời..." disabled />
+                <button id="adminSendBtn" class="btn btn-primary px-4" disabled><i class="bi bi-send-fill"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+    <script>
+        var connection = new signalR.HubConnectionBuilder().withUrl("/chatHub").build();
+
+        connection.start().then(function () {
+            connection.invoke("JoinAdminGroup");
+        });
+
+        // NHẬN TIN NHẮN
+        connection.on("ReceiveMessage", function (userId, message) {
+            var currentId = document.getElementById("currentUserId").value;
+
+            // 1. Nếu đang chat với người này
+            if (currentId === userId) {
+                appendMessage(message, 'start', 'white');
+                // Gọi hàm này để đánh dấu đã đọc ngay (optional)
+                fetch('/Admin/Chat/GetHistory?userId=' + userId);
+            }
+            // 2. Nếu tin từ người khác
+            else {
+                var badge = document.getElementById("badge-" + userId);
+                var userItem = document.getElementById("user-item-" + userId);
+                var list = document.getElementById("userList");
+
+                if (userItem) {
+                    // Hiện chấm đỏ
+                    if (badge) badge.classList.remove("d-none");
+
+                    // Đẩy lên đầu danh sách
+                    list.insertBefore(userItem, list.firstChild);
+
+                    // Hiệu ứng nhấp nháy
+                    userItem.classList.add("bg-light");
+                    setTimeout(() => userItem.classList.remove("bg-light"), 500);
+                } else {
+                    // Nếu user này chưa có trong list (khách mới tinh), reload lại trang để load
+                    location.reload();
+                }
+            }
+        });
+
+        // CHỌN USER
+        function selectUser(element, userId, userName) {
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active', 'bg-primary', 'text-white'));
+            element.classList.add('active');
+
+            // TẮT CHẤM ĐỎ
+            var badge = document.getElementById("badge-" + userId);
+            if (badge) badge.classList.add("d-none");
+
+            document.getElementById("currentUserId").value = userId;
+            document.getElementById("chatHeader").innerHTML = `<span class="text-success fw-bold"><i class="bi bi-circle-fill me-2" style="font-size: 8px;"></i>Đang chat với: ${userName}</span>`;
+
+            var input = document.getElementById("adminMessageInput");
+            var btn = document.getElementById("adminSendBtn");
+            input.disabled = false;
+            btn.disabled = false;
+            input.focus();
+
+            loadHistory(userId);
+        }
+
+        // GỬI TIN
+        document.getElementById("adminSendBtn").addEventListener("click", sendMessage);
+        document.getElementById("adminMessageInput").addEventListener("keypress", function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            var userId = document.getElementById("currentUserId").value;
+            var message = document.getElementById("adminMessageInput").value;
+            if (!message.trim()) return;
+
+            appendMessage(message, 'end', 'primary');
+            connection.invoke("SendMessageToUser", userId, message);
+            document.getElementById("adminMessageInput").value = "";
+        }
+
+        function loadHistory(userId) {
+            var chatArea = document.getElementById("adminChatArea");
+            chatArea.innerHTML = '<div class="d-flex justify-content-center align-items-center h-100"><div class="spinner-border text-primary"></div></div>';
+
+            // Gọi API này đồng thời sẽ Update IsRead = true trong DB
+            fetch('/Admin/Chat/GetHistory?userId=' + userId)
+                .then(response => response.json())
+                .then(data => {
+                    chatArea.innerHTML = "";
+                    if(data.length === 0) chatArea.innerHTML = '<div class="text-center text-muted mt-5 small">Chưa có tin nhắn nào.</div>';
+
+                    data.forEach(msg => {
+                        if (msg.toUserId === "Admin") appendMessage(msg.content, 'start', 'white');
+                        else appendMessage(msg.content, 'end', 'primary');
+                    });
+                    scrollToBottom();
+                });
+        }
+
+        function appendMessage(text, align, color) {
+            var textColor = color === 'primary' ? 'text-white' : 'text-dark border bg-white';
+            var div = `<div class="d-flex justify-content-${align} mb-2">
+                            <div class="px-3 py-2 rounded-3 shadow-sm ${textColor} bg-${color}" style="max-width: 75%; font-size: 0.9rem; word-wrap: break-word;">${text}</div>
+                       </div>`;
+            document.getElementById("adminChatArea").innerHTML += div;
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            var objDiv = document.getElementById("adminChatArea");
+            objDiv.scrollTop = objDiv.scrollHeight;
+        }
+    </script>

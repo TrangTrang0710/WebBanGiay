@@ -1,0 +1,139 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Quản lý Hãng giày";
+}
+@model IEnumerable<WebBanGiay.Models.HangGiay>
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0 fw-bold text-primary">
+            <i class="bi bi-tags-fill me-2"></i> Quản lý Hãng giày
+        </h2>
+        <a href="/Admin/HangGiay/Create" class="btn btn-success shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Thêm hãng mới
+        </a>
+    </div>
+
+    <!-- Thanh tìm kiếm -->
+    <div class="card bg-light border-0 mb-4">
+        <div class="card-body py-3">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" value="@ViewBag.Search" class="form-control border-start-0" placeholder="Nhập tên hãng để tìm..." />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Logo</th>
+                            <th>Tên hãng</th>
+                            <th>Quốc gia</th>
+                            <th>Sản phẩm</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    @if (!string.IsNullOrEmpty(item.Logo))
+                                    {
+                                        <img src="@item.Logo" class="rounded border p-1 bg-white" width="50" height="50" style="object-fit:contain;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center fw-bold" style="width:50px; height:50px">
+                                            @item.TenHang.Substring(0, 1)
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <strong class="text-dark">@item.TenHang</strong>
+                                </td>
+                                <td>@(string.IsNullOrEmpty(item.QuocGia) ? "---" : item.QuocGia)</td>
+                                <td>
+                                    <span class="badge bg-info text-dark border">
+                                        @(item.SanPhams?.Count() ?? 0) sản phẩm
+                                    </span>
+                                </td>
+                                <!-- Tìm cột Trạng thái cũ và thay bằng đoạn này -->
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input cursor-pointer" type="checkbox"
+                                               id="status_@item.MaHang"
+                                               @(item.IsActive ? "checked" : "")
+                                               onchange="toggleStatus(@item.MaHang)">
+
+                                        <label class="form-check-label small" for="status_@item.MaHang" id="label_@item.MaHang">
+                                            @(item.IsActive ? "Hiển thị" : "Đang ẩn")
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="/Admin/HangGiay/Edit/@item.MaHang" class="btn btn-sm btn-outline-warning me-1" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="/Admin/HangGiay/Delete/@item.MaHang" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function toggleStatus(id) {
+            // Gọi về Controller
+            $.ajax({
+                url: '/Admin/HangGiay/ToggleStatus',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        // Cập nhật chữ hiển thị bên cạnh nút
+                        let label = document.getElementById('label_' + id);
+                        let checkbox = document.getElementById('status_' + id);
+
+                        if (checkbox.checked) {
+                            label.innerText = "Hiển thị";
+                            label.classList.remove("text-muted");
+                        } else {
+                            label.innerText = "Đang ẩn";
+                            label.classList.add("text-muted");
+                        }
+
+                        // (Tùy chọn) Hiện thông báo nhỏ góc màn hình nếu muốn
+                        // alert(res.message);
+                    } else {
+                        alert("Lỗi: " + res.message);
+                        // Revert lại nút nếu lỗi
+                        document.getElementById('status_' + id).checked = !document.getElementById('status_' + id).checked;
+                    }
+                },
+                error: function () {
+                    alert("Lỗi kết nối server!");
+                }
+            });
+        }
+    </script>
+}

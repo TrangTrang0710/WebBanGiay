@@ -1,0 +1,113 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Quản lý Loại sản phẩm";
+}
+@model IEnumerable<WebBanGiay.Models.Loai>
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-primary fw-bold"><i class="bi bi-folder-fill me-2"></i>Quản lý Loại sản phẩm</h3>
+        <a href="/Admin/Loai/Create" class="btn btn-success shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i>Thêm loại mới
+        </a>
+    </div>
+
+    <!-- Thanh tìm kiếm -->
+    <div class="card bg-light border-0 mb-4">
+        <div class="card-body py-3">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" value="@ViewBag.Search" class="form-control border-start-0" placeholder="Tìm tên loại..." />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Tên loại</th>
+                            <th>Quy mô</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <strong class="text-dark fs-6">@item.TenLoai</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-dark border">
+                                        @item.SanPhams?.Count() sản phẩm
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input cursor-pointer" type="checkbox"
+                                               id="status_@item.MaLoai"
+                                               @(item.IsActive ? "checked" : "")
+                                               onchange="toggleStatus(@item.MaLoai)">
+                                        <label class="form-check-label small" for="status_@item.MaLoai" id="label_@item.MaLoai">
+                                            @(item.IsActive ? "Hiển thị" : "Đang ẩn")
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="/Admin/Loai/Edit/@item.MaLoai" class="btn btn-sm btn-outline-warning me-1" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="/Admin/Loai/Delete/@item.MaLoai" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleStatus(id) {
+            $.ajax({
+                url: '/Admin/Loai/ToggleStatus',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        let label = document.getElementById('label_' + id);
+                        let checkbox = document.getElementById('status_' + id);
+                        if (checkbox.checked) {
+                            label.innerText = "Hiển thị";
+                            label.classList.remove("text-muted");
+                        } else {
+                            label.innerText = "Đang ẩn";
+                            label.classList.add("text-muted");
+                        }
+                    } else {
+                        alert(res.message);
+                        // Revert lại nếu lỗi
+                        document.getElementById('status_' + id).checked = !document.getElementById('status_' + id).checked;
+                    }
+                },
+                error: function () { alert("Lỗi kết nối!"); }
+            });
+        }
+    </script>
+}

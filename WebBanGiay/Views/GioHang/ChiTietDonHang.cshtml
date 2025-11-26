@@ -1,0 +1,250 @@
+﻿@model WebBanGiay.Models.DonHang
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.MaDonHang;
+    // Lấy dữ liệu đánh giá từ Controller truyền qua (nếu có)
+    var danhGiaList = ViewBag.DanhGia as List<WebBanGiay.Models.DanhGia> ?? new List<WebBanGiay.Models.DanhGia>();
+    var danhGiaCongKhai = ViewBag.DanhGiaCongKhai as List<WebBanGiay.Models.DanhGia> ?? new List<WebBanGiay.Models.DanhGia>();
+}
+
+<div class="container mt-4 order-detail-page mb-5">
+
+    <h2 class="mb-3 fw-bold">Chi tiết đơn hàng #@Model.MaDonHang</h2>
+
+    <!-- Thông tin chung -->
+    <div class="card shadow-sm mb-4 order-info-card">
+        <div class="card-body">
+            <p class="mb-1"><strong>📅 Ngày đặt:</strong> @Model.NgayDat.ToString("dd/MM/yyyy")</p>
+            <p class="mb-1"><strong>🚚 Trạng thái:</strong> <span class="order-status">@Model.TrangThai</span></p>
+            <p class="mb-0"><strong>💰 Phương thức thanh toán:</strong> Thanh toán khi nhận hàng (COD)</p>
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="card shadow-sm product-card">
+        <div class="card-header bg-white fw-bold fs-5 border-bottom">
+            Danh sách sản phẩm
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-borderless mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hình ảnh</th>
+                        <th>Sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.ChiTietDonHangs != null && Model.ChiTietDonHangs.Any())
+                    {
+                        foreach (var ct in Model.ChiTietDonHangs)
+                        {
+                            <!-- Dòng 1: Hiển thị thông tin sản phẩm -->
+                            <tr class="border-bottom">
+                                <!-- HÌNH -->
+                                <td style="width: 90px;">
+                                    <img src="@ct.SanPham?.HinhAnh"
+                                         onerror="this.src='/images/showcase/placeholder.svg'"
+                                         class="img-fluid rounded border shadow-sm"
+                                         style="width:75px; height:75px; object-fit:contain;" />
+                                </td>
+
+                                <!-- TÊN SẢN PHẨM -->
+                                <td class="fw-semibold align-middle">
+                                    @ct.SanPham?.TenSP
+                                </td>
+
+                                <!-- GIÁ -->
+                                <td class="align-middle">@ct.DonGia.ToString("N0") đ</td>
+
+                                <!-- SỐ LƯỢNG -->
+                                <td class="align-middle">@ct.SoLuong</td>
+
+                                <!-- THÀNH TIỀN -->
+                                <td class="text-end fw-bold text-primary align-middle">
+                                    @ct.ThanhTien.ToString("N0") đ
+                                </td>
+                            </tr>
+
+                            <!-- Dòng 2: Form Đánh giá (Chỉ hiện khi trạng thái là Hoàn thành) -->
+                            @if (Model.TrangThai == "Hoàn thành")
+                            {
+                                bool daDanhGia = danhGiaList.Any(x => x.MaSP == ct.MaSP);
+                                <tr class="bg-light">
+                                    <!-- Colspan=5 để dòng đánh giá trải dài hết bảng -->
+                                    <td colspan="5" class="p-3">
+                                        <div class="d-flex flex-column">
+                                            
+                                            <!-- Khu vực form đánh giá cá nhân -->
+                                            @if (!daDanhGia)
+                                            {
+                                                <div class="border rounded bg-white p-3 shadow-sm mb-2" style="max-width: 600px;">
+                                                    <form method="post" action="/DanhGia/Tao">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="MaSP" value="@ct.MaSP" />
+                                                        <input type="hidden" name="MaDonHang" value="@Model.MaDonHang" />
+
+                                                        <div class="mb-2 fw-bold text-dark">
+                                                            <i class="bi bi-star-fill text-warning"></i> Đánh giá sản phẩm này:
+                                                        </div>
+
+                                                        <!-- Star Rating UI -->
+                                                        <div class="star-rating mb-2" data-target="@ct.MaSP">
+                                                            <span class="star" data-value="1">☆</span>
+                                                            <span class="star" data-value="2">☆</span>
+                                                            <span class="star" data-value="3">☆</span>
+                                                            <span class="star" data-value="4">☆</span>
+                                                            <span class="star" data-value="5">☆</span>
+                                                        </div>
+                                                        <input type="hidden" id="SaoInput-@ct.MaSP" name="Sao" value="5">
+
+                                                        <textarea name="NoiDung" class="form-control mb-2" rows="2" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."></textarea>
+
+                                                        <button class="btn btn-sm btn-success">Gửi đánh giá</button>
+                                                    </form>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="alert alert-success d-inline-block py-2 px-3 mb-2">
+                                                    <i class="bi bi-check-circle-fill"></i> Bạn đã đánh giá sản phẩm này.
+                                                </div>
+                                            }
+
+                                            <!-- Khu vực hiển thị đánh giá công khai khác (Nếu muốn hiển thị tại đây) -->
+                                            @{
+                                                var reviews = danhGiaCongKhai.Where(dg => dg.MaSP == ct.MaSP).ToList();
+                                            }
+                                            @if(reviews.Any())
+                                            {
+                                                <div class="mt-2">
+                                                    <small class="text-muted fw-bold">Đánh giá gần đây:</small>
+                                                    @foreach (var dg in reviews.Take(3)) // Chỉ lấy 3 cái mới nhất cho gọn
+                                                    {
+                                                        <div class="border-start border-3 border-primary ps-2 mb-2 mt-1 bg-white p-2 rounded">
+                                                            <div class="d-flex justify-content-between">
+                                                                <small class="fw-bold">@dg.User?.UserName</small>
+                                                                <small class="text-warning">@dg.Sao ⭐</small>
+                                                            </div>
+                                                            <div class="small text-muted fst-italic">"@dg.NoiDung"</div>
+                                                            @if (!string.IsNullOrEmpty(dg.TraLoiAdmin))
+                                                            {
+                                                                <div class="small text-primary mt-1 ms-2">↪ Admin: @dg.TraLoiAdmin</div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Không có sản phẩm nào trong đơn hàng này.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-body d-flex justify-content-end border-top">
+            <h4 class="fw-bold">
+                Tổng tiền:
+                <span class="text-primary">@Model.TongTien.ToString("N0") đ</span>
+            </h4>
+        </div>
+    </div>
+
+    <a href="/GioHang/DonHangCuaToi" class="btn btn-outline-secondary mt-4 btn-back">
+        ← Quay lại lịch sử đơn hàng
+    </a>
+
+</div>
+
+<!-- CSS -->
+<style>
+    .order-detail-page h2 { color: #222; }
+    .order-info-card { border-radius: 12px; }
+    .order-status {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #e7f1ff;
+        color: #0d6efd;
+        font-weight: 600;
+    }
+    .product-card { border-radius: 12px; }
+    table thead th { font-weight: 600; font-size: 15px; }
+    table tbody td { font-size: 15px; }
+    .card-body h4 span { font-size: 24px; font-weight: 700; color: #0d6efd; }
+    .btn-back { padding: 10px 18px; border-radius: 10px; font-size: 16px; font-weight: 600; }
+    .btn-back:hover { background: #f1f1f1; }
+
+    /* Star Rating Styles */
+    .star-rating {
+        font-size: 26px;
+        cursor: pointer;
+        user-select: none;
+        display: inline-block;
+        line-height: 1;
+    }
+    .star-rating .star {
+        color: #ccc; /* Màu xám khi chưa chọn */
+        transition: color 0.2s;
+        margin-right: 4px;
+        font-size: 28px;
+    }
+    .star-rating .star.hover,
+    .star-rating .star.selected {
+        color: #ffc107; /* Màu vàng khi hover hoặc chọn */
+    }
+
+    @@media (max-width: 576px) {
+        .star-rating { font-size: 22px; }
+    }
+</style>
+
+<!-- JavaScript cho hiệu ứng ngôi sao -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('.star-rating').forEach(container => {
+            const stars = container.querySelectorAll('.star');
+            const targetId = container.getAttribute('data-target');
+            const input = document.getElementById('SaoInput-' + targetId);
+
+            // Hàm set màu cho sao dựa trên giá trị
+            function setStars(value) {
+                stars.forEach((s, i) => {
+                    s.classList.toggle('selected', i < value);
+                });
+            }
+
+            stars.forEach((star, index) => {
+                // Hover vào
+                star.addEventListener('mouseenter', () => {
+                    stars.forEach((s, i) => s.classList.toggle('hover', i <= index));
+                });
+
+                // Chuột rời ra -> trả về giá trị đã chọn
+                star.addEventListener('mouseleave', () => {
+                    stars.forEach(s => s.classList.remove('hover'));
+                    const currentValue = parseInt(input.value) || 0;
+                    setStars(currentValue);
+                });
+
+                // Click để chọn
+                star.addEventListener('click', () => {
+                    input.value = index + 1;
+                    setStars(index + 1);
+                });
+            });
+        });
+    });
+</script>

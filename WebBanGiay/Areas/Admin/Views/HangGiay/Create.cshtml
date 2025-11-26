@@ -1,0 +1,54 @@
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Thêm hãng giày";
+}
+@model WebBanGiay.Models.HangGiay
+
+<div class="content-card">
+    <h2 class="mb-4 fw-bold text-primary">
+        <i class="bi bi-plus-circle me-2"></i>
+        Thêm hãng giày mới
+    </h2>
+
+    <!-- QUAN TRỌNG: Chỉ dùng 1 thẻ form duy nhất và phải có enctype -->
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="row">
+            <div class="col-md-6">
+
+                <div class="mb-3">
+                    <label asp-for="TenHang" class="form-label fw-bold">Tên hãng <span class="text-danger">*</span></label>
+                    <input asp-for="TenHang" class="form-control" required placeholder="Ví dụ: Adidas..." />
+                    <span asp-validation-for="TenHang" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="QuocGia" class="form-label fw-bold">Quốc gia</label>
+                    <input asp-for="QuocGia" class="form-control" placeholder="Ví dụ: Đức..." />
+                    <span asp-validation-for="QuocGia" class="text-danger"></span>
+                </div>
+
+                <!-- Thêm input Logo -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Logo thương hiệu</label>
+                    <input type="file" name="logoFile" class="form-control" accept="image/*" />
+                    <div class="form-text small">Nên chọn ảnh nền trong suốt (PNG).</div>
+                </div>
+
+                <!-- Thêm Switch Trạng thái -->
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" checked>
+                    <label class="form-check-label" asp-for="IsActive">Hiển thị hãng này ngay?</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-2"></i>Lưu lại
+                    </button>
+                    <a href="/Admin/HangGiay" class="btn btn-secondary px-4">
+                        <i class="bi bi-arrow-left me-2"></i>Hủy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

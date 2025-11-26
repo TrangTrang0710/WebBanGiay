@@ -1,0 +1,167 @@
+@model List<WebBanGiay.ViewModels.GioHangItem>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-cart-check text-danger me-2"></i>Giỏ hàng của bạn
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info shadow-sm p-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Giỏ hàng trống!
+            <a href="/" class="fw-bold">Tiếp tục mua hàng</a>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hình ảnh</th>
+                            <th>Sản phẩm</th>
+                            <th>Size</th>
+                            <th>Giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                            <th class="text-end">Hành động</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr data-masp="@item.MaSP" data-size="@item.Size">
+
+                                <td style="width: 90px;">
+                                    <img src="@item.HinhAnh"
+                                         onerror="this.src='/images/showcase/placeholder.svg'"
+                                         class="img-fluid rounded border shadow-sm"
+                                         style="width:80px; height:80px; object-fit:contain;" />
+                                </td>
+
+                                <td class="fw-semibold">@item.TenSP</td>
+
+                                <td><span class="badge bg-secondary">@item.Size</span></td>
+
+                                <td class="text-danger fw-bold">@String.Format("{0:N0} ₫", item.Gia)</td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-dark btn-decrease px-2">−</button>
+                                        <span class="quantity mx-3 fw-semibold">@item.SoLuong</span>
+                                        <button class="btn btn-sm btn-outline-dark btn-increase px-2">+</button>
+                                    </div>
+                                </td>
+
+                                <td class="text-danger fw-bold subtotal">
+                                    @String.Format("{0:N0} ₫", item.ThanhTien)
+                                </td>
+
+                                <td class="text-end">
+                                    <a class="btn btn-outline-primary btn-sm me-1"
+                                       href="@Url.Action("MuaNgay", "GioHang", new { maSP = item.MaSP, size = item.Size })">
+                                        <i class="bi bi-lightning"></i> Mua ngay
+                                    </a>
+
+                                    <button class="btn btn-outline-danger btn-sm btn-remove">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="/" class="btn btn-outline-secondary">
+                ← Tiếp tục mua hàng
+            </a>
+
+            <h4 class="mb-0">
+                Tổng cộng:
+                <span id="total" class="text-danger fw-bold">
+                    @Model.Sum(x => x.ThanhTien).ToString("N0") ₫
+                </span>
+            </h4>
+
+            <a href="@Url.Action("Checkout", "GioHang")" class="btn btn-success btn-lg">
+                <i class="bi bi-credit-card"></i> Đặt hàng
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateUI(row, res) {
+            if (res.removed) {
+                row.remove();
+            } else {
+                row.find('.quantity').text(res.quantity);
+                row.find('.subtotal').text(res.subtotal.toLocaleString('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND'
+                }));
+            }
+
+            $('#total').text(res.total.toLocaleString('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }));
+            $('.badge.bg-danger').text(res.tongSo);
+
+            if ($('tbody tr').length === 0) {
+                $('.container').html(`
+                    <div class="alert alert-info">Giỏ hàng trống!
+                        <a href="/" class="fw-bold">Tiếp tục mua hàng</a>
+                    </div>
+                `);
+            }
+        }
+
+        $(document).on('click', '.btn-increase', function () {
+            let row = $(this).closest('tr');
+            $.post('/GioHang/CapNhatSoLuong', {
+                maSP: row.data('masp'),
+                size: row.data('size'),
+                delta: 1
+            }, function (res) {
+                if (res.success) updateUI(row, res);
+            });
+        });
+
+        $(document).on('click', '.btn-decrease', function () {
+            let row = $(this).closest('tr');
+            $.post('/GioHang/CapNhatSoLuong', {
+                maSP: row.data('masp'),
+                size: row.data('size'),
+                delta: -1
+            }, function (res) {
+                if (res.success) updateUI(row, res);
+            });
+        });
+
+        $(document).on('click', '.btn-remove', function () {
+            let row = $(this).closest('tr');
+            $.post('/GioHang/CapNhatSoLuong', {
+                maSP: row.data('masp'),
+                size: row.data('size'),
+                delta: -99999
+            }, function (res) {
+                if (res.success) updateUI(row, res);
+            });
+        });
+    </script>
+}

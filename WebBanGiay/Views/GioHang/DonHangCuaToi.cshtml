@@ -1,0 +1,92 @@
+﻿@model List<WebBanGiay.Models.DonHang>
+
+<div class="container py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-bag-check text-danger me-2"></i>
+        Đơn hàng của tôi
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn chưa có đơn hàng nào.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@d.MaDonHang</td>
+
+                                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+
+                                <td class="text-danger fw-bold">@d.TongTien.ToString("N0") đ</td>
+
+                                <td>
+                                    @switch (d.TrangThai)
+                                    {
+                                        case "Đã xác nhận":
+                                            <span class="badge bg-success">Đã xác nhận</span>
+                                            break;
+                                        case "Đang giao":
+                                            <span class="badge bg-primary">Đang giao</span>
+                                            break;
+                                        case "Hoàn thành":
+                                            <span class="badge bg-info">Hoàn thành</span>
+                                            break;
+                                        case "Đã hủy":
+                                            <span class="badge bg-danger">Đã hủy</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@d.TrangThai</span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td class="text-end">
+
+                                    <!-- Nút xem -->
+                                    <a href="/GioHang/ChiTietDonHang/@d.MaDonHang"
+                                       class="btn btn-outline-primary btn-sm me-2">
+                                        <i class="bi bi-eye me-1"></i> Xem
+                                    </a>
+
+                                    <!-- Nút hủy đơn -->
+                                    @if (d.TrangThai != "Hoàn thành" && d.TrangThai != "Đã hủy")
+                                    {
+                                        <form method="post"
+                                              action="/GioHang/HuyDon/@d.MaDonHang"
+                                              style="display:inline;">
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('Bạn có chắc muốn hủy đơn này không?');">
+                                                <i class="bi bi-x-circle me-1"></i> Hủy
+                                            </button>
+                                        </form>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

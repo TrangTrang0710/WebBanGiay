@@ -1,0 +1,39 @@
+﻿@model List<WebBanGiay.Models.DanhGia>
+
+<h2>Danh sách đánh giá sản phẩm</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Số sao</th>
+            <th>Nội dung</th>
+            <th>Trả lời Admin</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var dg in Model)
+        {
+            <tr>
+                <td>@(dg.User?.UserName ?? "Người dùng đã xóa")</td>
+                <td>@dg.Sao</td>
+                <td>@dg.NoiDung</td>
+                <td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form method="post" asp-action="TraLoiDanhGia">
+                            <input type="hidden" name="maDanhGia" value="@dg.Id" />
+                            <input type="text" name="traLoi" class="form-control mb-1" value="@dg.TraLoiAdmin" />
+                            <button class="btn btn-primary btn-sm">Gửi</button>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    }
+                    else
+                    {
+                        @dg.TraLoiAdmin
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

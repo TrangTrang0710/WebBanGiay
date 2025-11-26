@@ -1,32 +1,24 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-#nullable disable
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Text;
-using System.Text.Encodings.Web;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 
 namespace WebBanGiay.Areas.Identity.Pages.Account
 {
     public class RegisterModel : PageModel
     {
-        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IUserStore<IdentityUser> _userStore;
         private readonly IUserEmailStore<IdentityUser> _emailStore;
+        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
 
@@ -49,22 +41,22 @@ namespace WebBanGiay.Areas.Identity.Pages.Account
         public InputModel Input { get; set; }
 
         public string ReturnUrl { get; set; }
-
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
 
         public class InputModel
         {
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "Vui lòng nhập email.")]
+            [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
-            [Required]
+            [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
             [StringLength(100, ErrorMessage = "{0} phải dài ít nhất {2} ký tự và tối đa {1} ký tự.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Mật khẩu")]
             public string Password { get; set; }
 
+            [Required(ErrorMessage = "Vui lòng xác nhận mật khẩu.")]
             [DataType(DataType.Password)]
             [Display(Name = "Xác nhận mật khẩu")]
             [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không trùng khớp.")]
@@ -73,7 +65,7 @@ namespace WebBanGiay.Areas.Identity.Pages.Account
 
         public async Task OnGetAsync(string returnUrl = null)
         {
-            ReturnUrl = returnUrl;
+            ReturnUrl = returnUrl ?? Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         }
 
@@ -85,41 +77,59 @@ namespace WebBanGiay.Areas.Identity.Pages.Account
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
-
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
                 var result = await _userManager.CreateAsync(user, Input.Password);
 
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("Người dùng mới đã được tạo thành công.");
 
-                    var userId = await _userManager.GetUserIdAsync(user);
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                    var callbackUrl = Url.Page(
-                        "/Account/ConfirmEmail",
-                        pageHandler: null,
-                        values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                        protocol: Request.Scheme);
+                    // Tự động xác nhận email
+                    var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                    await _userManager.ConfirmEmailAsync(user, emailToken);
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản",
-                        $"Vui lòng xác nhận tài khoản của bạn bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>nhấn vào đây</a>.");
+                    // Gán role mặc định "Customer"
+                    if (!await _userManager.IsInRoleAsync(user, "Customer"))
+                    {
+                        await _userManager.AddToRoleAsync(user, "Customer");
+                    }
 
-                    // ✅ Thay đổi tại đây:
-                    // Không tự đăng nhập sau khi tạo tài khoản — chỉ redirect đến trang Login với thông báo
-                    TempData["RegisterSuccess"] = "Đăng ký thành công! Vui lòng đăng nhập.";
-                    return RedirectToPage("Login");
+                   // Không tự động đăng nhập nữa
+                    TempData["RegisterSuccess"] = "✅ Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.";
+                      return RedirectToPage("/Account/Login", new { area = "Identity" });
                 }
 
-                // Nếu có lỗi, hiển thị lại form
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    string msg = error.Description;
+                    switch (error.Code)
+                    {
+                        case "DuplicateUserName":
+                        case "DuplicateEmail":
+                            msg = "Email này đã được sử dụng. Vui lòng chọn email khác.";
+                            break;
+                        case "PasswordTooShort":
+                            msg = "Mật khẩu phải có ít nhất 6 ký tự.";
+                            break;
+                        case "PasswordRequiresDigit":
+                            msg = "Mật khẩu phải chứa ít nhất một chữ số.";
+                            break;
+                        case "PasswordRequiresLower":
+                            msg = "Mật khẩu phải chứa ít nhất một chữ cái thường.";
+                            break;
+                        case "PasswordRequiresUpper":
+                            msg = "Mật khẩu phải chứa ít nhất một chữ cái hoa.";
+                            break;
+                        case "PasswordRequiresNonAlphanumeric":
+                            msg = "Mật khẩu phải chứa ít nhất một ký tự đặc biệt.";
+                            break;
+                    }
+                    ModelState.AddModelError(string.Empty, msg);
                 }
             }
 
-            // Nếu thất bại, quay lại form
             return Page();
         }
 
@@ -131,9 +141,7 @@ namespace WebBanGiay.Areas.Identity.Pages.Account
             }
             catch
             {
-                throw new InvalidOperationException($"Không thể tạo instance của '{nameof(IdentityUser)}'. " +
-                    $"Đảm bảo rằng lớp '{nameof(IdentityUser)}' không phải abstract và có constructor không tham số, hoặc " +
-                    $"override lại trang Register tại /Areas/Identity/Pages/Account/Register.cshtml");
+                throw new InvalidOperationException($"Không thể tạo instance của '{nameof(IdentityUser)}'. Đảm bảo lớp có constructor không tham số.");
             }
         }
 
@@ -141,7 +149,7 @@ namespace WebBanGiay.Areas.Identity.Pages.Account
         {
             if (!_userManager.SupportsUserEmail)
             {
-                throw new NotSupportedException("Giao diện mặc định yêu cầu UserStore hỗ trợ Email.");
+                throw new NotSupportedException("UserStore cần hỗ trợ email.");
             }
             return (IUserEmailStore<IdentityUser>)_userStore;
         }

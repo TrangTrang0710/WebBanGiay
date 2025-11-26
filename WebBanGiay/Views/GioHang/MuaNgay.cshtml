@@ -1,0 +1,110 @@
+﻿@model WebBanGiay.ViewModels.MuaNgayViewModel
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+
+        <div class="row g-0">
+            <!-- Hình ảnh -->
+            <div class="col-md-5 bg-light d-flex flex-column align-items-center justify-content-center p-4 border-end">
+
+                <img src="@Model.HinhAnh"
+                     class="img-fluid rounded shadow-sm"
+                     style="max-height: 300px; object-fit: contain;" />
+
+                <h4 class="mt-3 fw-bold">@Model.TenSP</h4>
+
+                <p class="mb-1"><strong>Size:</strong> <span class="badge bg-secondary">@Model.Size</span></p>
+
+                <p class="mb-1 text-danger fw-bold">
+                    <strong>Giá:</strong> @Model.Gia.ToString("N0") ₫
+                </p>
+
+                <p class="mb-0 fs-5">
+                    <strong>Tổng tiền:</strong>
+                    <span id="ThanhTien" class="text-danger fw-bold">
+                        @Model.ThanhTien.ToString("N0")
+                    </span> ₫
+                </p>
+            </div>
+
+            <!-- Form -->
+            <div class="col-md-7 p-5">
+                <h4 class="mb-4"><i class="bi bi-receipt text-success me-2"></i>Thông tin người nhận</h4>
+
+                <form method="post" action="/GioHang/DatHangMuaNgay">
+                    <input type="hidden" name="MaSP" value="@Model.MaSP" />
+                    <input type="hidden" name="Gia" value="@Model.Gia" />
+                    <input type="hidden" name="Size" value="@Model.Size" />
+
+                    <!-- Số lượng -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số lượng</label>
+                        <input type="number"
+                               class="form-control form-control-lg"
+                               name="SoLuong"
+                               value="@Model.SoLuong"
+                               min="1"
+                               required
+                               onchange="updateThanhTien(this.value, @Model.Gia)" />
+                    </div>
+
+                    <!-- Họ tên -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ tên người nhận</label>
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               name="TenNguoiNhan"
+                               value="@Model.TenNguoiNhan"
+                               required />
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại</label>
+                        <input type="tel"
+                               class="form-control form-control-lg"
+                               name="SDT"
+                               value="@Model.SDT"
+                               required />
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Địa chỉ</label>
+                        <textarea class="form-control form-control-lg"
+                                  name="DiaChi"
+                                  rows="3"
+                                  required>@Model.DiaChi</textarea>
+                    </div>
+
+                    <!-- Phương thức thanh toán -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Phương thức thanh toán</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="HinhThucThanhToan" id="cod" value="COD" checked>
+                            <label class="form-check-label" for="cod">
+                                Thanh toán khi nhận hàng (COD)
+                            </label>
+                        </div>
+                        <!-- Nếu sau này muốn thêm online payment, có thể thêm radio khác -->
+                    </div>
+
+                    <!-- Nút -->
+                    <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold">
+                        <i class="bi bi-cart-check me-2"></i>Đặt hàng ngay
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateThanhTien(soLuong, gia) {
+            const total = soLuong * gia;
+            document.getElementById("ThanhTien").innerText = total.toLocaleString("vi-VN");
+        }
+    </script>
+}

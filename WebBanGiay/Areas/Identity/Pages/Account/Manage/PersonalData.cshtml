@@ -1,24 +1,31 @@
 ﻿@page
 @model PersonalDataModel
 @{
-    ViewData["Title"] = "Personal Data";
+    ViewData["Title"] = "Dữ liệu cá nhân";
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
-<h3>@ViewData["Title"]</h3>
+<h3 class="mb-4">@ViewData["Title"]</h3>
 
-<div class="row">
+<div class="row justify-content-center">
     <div class="col-md-6">
-        <p>Your account contains personal data that you have given us. This page allows you to download or delete that data.</p>
-        <p>
-            <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
-        </p>
-        <form id="download-data" asp-page="DownloadPersonalData" method="post">
-            <button class="btn btn-primary" type="submit">Download</button>
-        </form>
-        <p>
-            <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger">Delete</a>
-        </p>
+        <div class="card p-4 shadow-sm rounded-3 bg-white">
+            <p>Tài khoản của bạn chứa các dữ liệu cá nhân mà bạn đã cung cấp. Trang này cho phép bạn tải xuống hoặc xóa dữ liệu đó.</p>
+
+            <p>
+                <strong>Việc xóa dữ liệu sẽ vĩnh viễn xóa tài khoản của bạn và không thể khôi phục.</strong>
+            </p>
+
+            <div class="d-flex gap-2 flex-wrap mt-3">
+                <form id="download-data" asp-page="DownloadPersonalData" method="post">
+                    <button class="btn btn-primary" type="submit">Tải dữ liệu</button>
+                </form>
+
+                <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger">
+                    Xóa dữ liệu & đóng tài khoản
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 

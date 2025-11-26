@@ -1,0 +1,255 @@
+@model WebBanGiay.Areas.Admin.Models.DashboardViewModel
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Bảng điều khiển";
+}
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0"><i class="bi bi-speedometer2 me-2"></i>Tổng quan hôm nay</h3>
+            <p class="text-muted small mb-0">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</p>
+        </div>
+        <a href="/Admin/ThongKe" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-bar-chart-line me-1"></i>Xem báo cáo chi tiết
+        </a>
+    </div>
+
+    <!-- 1. KPI CARDS (HÀNG SỐ LIỆU NÓNG) -->
+    <div class="row g-3 mb-4">
+        <!-- Đơn chờ xử lý (Quan trọng nhất -> Màu Đỏ/Cam) -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(45deg, #ff6b6b, #ff8787);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 opacity-75">Cần xử lý ngay</h6>
+                            <h2 class="fw-bold mb-0">@Model.DonChoXuLy</h2>
+                        </div>
+                        <i class="bi bi-bell-fill fs-1 opacity-50"></i>
+                    </div>
+                    <a href="/Admin/DonHang?trangThai=Chờ xử lý" class="text-white text-decoration-none small mt-3 d-block">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doanh thu hôm nay -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 opacity-75">Doanh thu hôm nay</h6>
+                            <h3 class="fw-bold mb-0">@Model.DoanhThuHomNay.ToString("N0")</h3>
+                        </div>
+                        <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                    </div>
+                    <div class="small mt-3 opacity-75">Đơn hoàn thành</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đơn hàng hôm nay -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-white">
+                <div class="card-body border-start border-4 border-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 text-muted small fw-bold">Đơn phát sinh</h6>
+                            <h3 class="fw-bold mb-0 text-dark">@Model.DonHangHomNay</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning">
+                            <i class="bi bi-bag-plus-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khách hàng -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-white">
+                <div class="card-body border-start border-4 border-info">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 text-muted small fw-bold">Tổng thành viên</h6>
+                            <h3 class="fw-bold mb-0 text-dark">@Model.KhachMoiHomNay</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 2. DANH SÁCH ĐƠN MỚI (CHIẾM 2/3 MÀN HÌNH) -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-clock-history me-2"></i>Đơn hàng mới nhất</h6>
+                    <a href="/Admin/DonHang" class="btn btn-sm btn-light text-primary fw-bold">Quản lý tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-muted">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var dh in Model.DonHangMoiNhat)
+                            {
+                                <tr>
+                                    <td class="fw-bold">#@dh.MaDonHang</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle p-2 me-2"><i class="bi bi-person"></i></div>
+                                            <div>
+                                                <div class="fw-bold small">@(dh.User?.UserName ?? "Khách lẻ")</div>
+                                                <div class="text-muted" style="font-size: 11px">@dh.NgayDat.ToString("HH:mm dd/MM")</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold text-success">@dh.TongTien.ToString("N0")</td>
+                                    <td>
+                                        @if (dh.TrangThai == "Chờ xử lý")
+                                        {
+                                            <span class="badge bg-warning text-dark border border-warning">Chờ xử lý</span>
+                                        }
+                                        else if (dh.TrangThai == "Hoàn thành")
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success">Hoàn thành</span>
+                                        }
+                                        else if (dh.TrangThai == "Đã hủy")
+                                        {
+                                            <span class="badge bg-danger bg-opacity-10 text-danger">Đã hủy</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark border">@dh.TrangThai</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/Admin/DonHang/Details/@dh.MaDonHang" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. CỘT PHẢI: BIỂU ĐỒ MINI & CẢNH BÁO -->
+        <div class="col-lg-4">
+            <!-- Biểu đồ xu hướng 7 ngày -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-graph-up me-2"></i>Xu hướng 7 ngày</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="miniChart" height="180"></canvas>
+                </div>
+            </div>
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-bold">Phương thức thanh toán (Hôm nay)</div>
+                <div class="card-body">
+                    @if (ViewBag.PaymentStats != null)
+                    {
+                        foreach (var item in ViewBag.PaymentStats)
+                        {
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>@item.Method</span>
+                                <span class="fw-bold">@item.Count đơn</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+            <!-- Cảnh báo tồn kho -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom border-danger border-3">
+                    <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Sắp hết hàng (< 10)</h6>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.SanPhamSapHetHang.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var sp in Model.SanPhamSapHetHang)
+                            {
+                                <li class="list-group-item d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center overflow-hidden">
+                                        <img src="@sp.HinhAnh" width="40" height="40" class="rounded border me-2 flex-shrink-0" style="object-fit:cover">
+                                        <div class="text-truncate" style="max-width: 150px;">
+                                            <div class="fw-bold small text-dark text-truncate">@sp.TenSP</div>
+                                            <div class="text-muted" style="font-size: 11px">Giá: @sp.Gia.ToString("N0")</div>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-danger rounded-pill">Còn @sp.SoLuongTon</span>
+                                </li>
+                            }
+                        </ul>
+                        <div class="p-2 text-center bg-light">
+                            <a href="/Admin/SanPham" class="small text-decoration-none fw-bold text-danger">Nhập hàng ngay &rarr;</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-success">
+                            <i class="bi bi-check-circle-fill fs-1"></i>
+                            <p class="small fw-bold mt-2 mb-0">Kho hàng ổn định</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js cho Biểu đồ Mini -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('miniChart').getContext('2d');
+
+    // Tạo Gradient màu xanh
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(79, 172, 254, 0.5)');
+    gradient.addColorStop(1, 'rgba(0, 242, 254, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: @Html.Raw(Json.Serialize(Model.ChartLabels)),
+            datasets: [{
+                label: 'Doanh thu',
+                data: @Html.Raw(Json.Serialize(Model.ChartValues)),
+                borderColor: '#4facfe',
+                backgroundColor: gradient,
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: true,
+                tension: 0.4 // Đường cong mềm mại
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                y: { display: false } // Ẩn trục Y cho gọn
+            }
+        }
+    });
+</script>

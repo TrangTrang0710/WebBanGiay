@@ -1,0 +1,131 @@
+﻿@model WebBanGiay.Models.DonHang
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Cập nhật đơn hàng";
+}
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-pencil-square me-2"></i>
+            Cập nhật đơn hàng <span class="text-primary">#@Model.MaDonHang</span>
+        </h2>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <input type="hidden" asp-for="MaDonHang" />
+
+        <!-- Giữ nguyên giá trị cũ để không bị null khi post -->
+        <input type="hidden" asp-for="NgayDat" />
+        <input type="hidden" asp-for="TongTien" />
+        <!-- Nếu có cột MaNguoiDung cũ thì giữ hidden, ta dùng UserId -->
+        @* <input type="hidden" asp-for="MaNguoiDung" /> *@ 
+
+        <div class="row">
+            <!-- CỘT TRÁI: THÔNG TIN CÓ THỂ SỬA -->
+            <div class="col-md-8">
+                <!-- 1. Thông tin xử lý -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light fw-bold text-primary">
+                        <i class="bi bi-gear-fill me-2"></i>Thông tin xử lý
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Khách hàng (Tài khoản)</label>
+                                <!-- SỬA: Binding vào UserId của Identity -->
+                                <select asp-for="UserId" class="form-select select2"
+                                        asp-items="@(ViewBag.UserList as List<SelectListItem>)">
+                                    <option value="">-- Khách vãng lai / Không tài khoản --</option>
+                                </select>
+                                <small class="text-muted">Chỉ thay đổi khi gán sai khách.</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Trạng thái đơn</label>
+                                <select asp-for="TrangThai" class="form-select border-primary fw-bold"
+                                        asp-items="@(ViewBag.TrangThaiList as List<SelectListItem>)">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GhiChuAdmin" class="form-label fw-bold">Ghi chú nội bộ (Admin)</label>
+                            <textarea asp-for="GhiChuAdmin" class="form-control" rows="3" placeholder="Ghi chú nội bộ, khách không nhìn thấy..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Thông tin vận chuyển -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white fw-bold">
+                        <i class="bi bi-truck me-2"></i>Thông tin vận chuyển
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Đơn vị vận chuyển</label>
+                                <select asp-for="DonViVanChuyen" class="form-select">
+                                    <option value="">-- Chọn hãng --</option>
+                                    <option value="Giao Hàng Nhanh (GHN)">Giao Hàng Nhanh (GHN)</option>
+                                    <option value="Giao Hàng Tiết Kiệm (GHTK)">Giao Hàng Tiết Kiệm (GHTK)</option>
+                                    <option value="Viettel Post">Viettel Post</option>
+                                    <option value="J&T Express">J&T Express</option>
+                                    <option value="VNPost">VNPost (Bưu điện)</option>
+                                    <option value="Grab/Be/Ahamove">Grab/Be/Ahamove</option>
+                                    <option value="Khác">Khác (Tự giao)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Mã vận đơn</label>
+                                <div class="input-group">
+                                    <input asp-for="MaVanDon" class="form-control" placeholder="Mã tracking..." />
+                                    <span class="input-group-text"><i class="bi bi-barcode"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: THÔNG TIN CỐ ĐỊNH -->
+            <div class="col-md-4">
+                <div class="card bg-light border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted mb-3 fw-bold text-uppercase">Thông tin gốc</h6>
+
+                        <div class="mb-3 border-bottom pb-2">
+                            <label class="small text-muted d-block">Ngày đặt hàng</label>
+                            <span class="fw-bold"><i class="bi bi-calendar3 me-1"></i> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+
+                        <div class="mb-3 border-bottom pb-2">
+                            <label class="small text-muted d-block">Tổng giá trị</label>
+                            <span class="fw-bold text-danger fs-4">@Model.TongTien.ToString("N0") đ</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="small text-muted d-block">Chi tiết</label>
+                            <span><i class="bi bi-box-seam me-1"></i> @(Model.ChiTietDonHangs?.Sum(c => c.SoLuong) ?? 0) sản phẩm</span>
+                        </div>
+
+                        <div class="alert alert-warning small mb-0">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Để sửa số lượng sản phẩm, vui lòng quay lại trang <b>Chi tiết</b>.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                        <i class="bi bi-save me-2"></i>Lưu thay đổi
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Hủy bỏ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

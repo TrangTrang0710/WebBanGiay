@@ -11,5 +11,6 @@ namespace WebBanGiay.Models
         public string ?TenLoai { get; set; }
 
         public ICollection<SanPham> ?SanPhams { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

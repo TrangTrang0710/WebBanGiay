@@ -13,5 +13,7 @@ namespace WebBanGiay.Models
         public string ?QuocGia { get; set; }
 
         public ICollection<SanPham> ?SanPhams { get; set; }
+        public string? Logo { get; set; } // Thêm logo
+        public bool IsActive { get; set; } = true; // Trạng thái hoạt động
     }
 }

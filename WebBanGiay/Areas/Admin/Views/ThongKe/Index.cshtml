@@ -1,0 +1,323 @@
+@model WebBanGiay.Areas.Admin.Models.ThongKeViewModel
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Báo cáo quản trị";
+}
+
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark"><i class="bi bi-clipboard-data-fill me-2"></i>Báo cáo Quản trị</h3>
+
+        <!-- Bộ lọc nhanh -->
+        <form class="d-flex gap-2" method="get">
+            <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            <span class="align-self-center">-</span>
+            <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            <button class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button>
+            <a href="@Url.Action("ExportExcel", new { fromDate = Model.FromDate, toDate = Model.ToDate })" class="btn btn-success btn-sm" title="Xuất file Excel">
+                <i class="bi bi-file-earmark-spreadsheet-fill"></i> Xuất Excel
+            </a>
+        </form>
+    </div>
+
+    <!-- NAV TABS -->
+    <ul class="nav nav-tabs nav-fill mb-4" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" id="finance-tab" data-bs-toggle="tab" data-bs-target="#finance" type="button"><i class="bi bi-cash-coin me-2"></i>Tài chính & Hiệu quả</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="customer-tab" data-bs-toggle="tab" data-bs-target="#customer" type="button"><i class="bi bi-people-fill me-2"></i>Khách hàng VIP</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button"><i class="bi bi-box-seam-fill me-2"></i>Kho vận & Tồn vốn</button>
+        </li>
+    </ul>
+
+    <!-- TAB CONTENT -->
+    <div class="tab-content" id="myTabContent">
+
+        <!-- 1. TAB TÀI CHÍNH -->
+        <div class="tab-pane fade show active" id="finance">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white p-3 h-100">
+                        <small class="opacity-75">Doanh thu thuần</small>
+                        <h3 class="fw-bold">@Model.TongDoanhThu.ToString("N0") đ</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white p-3 h-100">
+                        <small class="opacity-75">Lợi nhuận ròng</small>
+                        <h3 class="fw-bold">@Model.LoiNhuan.ToString("N0") đ</h3>
+                        <small>~ @(Model.TongDoanhThu > 0 ? Math.Round(Model.LoiNhuan / Model.TongDoanhThu * 100, 1) : 0)% doanh thu</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light border p-3 h-100">
+                        <small class="text-muted">Giá trị TB đơn (AOV)</small>
+                        <h4 class="fw-bold text-dark">@Model.GiaTriTrungBinhDon.ToString("N0") đ</h4>
+                        <small class="text-muted">Trung bình mỗi khách mua</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light border p-3 h-100">
+                        <small class="text-muted">Tỷ lệ hủy đơn</small>
+                        <h4 class="fw-bold @(Model.TyLeHuyDon > 10 ? "text-danger" : "text-success")">@Model.TyLeHuyDon%</h4>
+                        <small class="text-muted">(@Model.SoDonHuy đơn hủy / @Model.TongDonHang tổng)</small>
+                    </div>
+                </div>
+            </div>
+            <!-- Biểu đồ & Top SP -->
+            <div class="row g-4">
+                <!-- Cột 1: Biểu đồ Cột (Doanh thu/Lợi nhuận) - Chiếm 6 phần -->
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-3">Biểu đồ Lợi nhuận & Doanh thu</h6>
+                            <div style="height: 300px; width: 100%;">
+                                <canvas id="profitChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Biểu đồ Tròn (Thị phần Hãng) - Chiếm 3 phần (MỚI) -->
+                <div class="col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-3">Thị phần Doanh thu</h6>
+                            <div style="height: 250px; width: 100%;">
+                                <canvas id="brandChart"></canvas>
+                            </div>
+                            <div class="text-center mt-2 small text-muted">Theo hãng giày</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 3: Top Sản phẩm - Chiếm 3 phần -->
+                <!-- Cột 3: Top Sản phẩm - Chiếm 3 phần -->
+                <div class="col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom-0">
+                            <h6 class="fw-bold mb-0 text-success">Top 5 SP Lãi cao</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="list-group list-group-flush overflow-auto" style="max-height: 300px;">
+                                @if (Model.TopSanPham != null && Model.TopSanPham.Any())
+                                {
+                                    foreach (var sp in Model.TopSanPham)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                                            <div class="d-flex align-items-center">
+                                                <!-- Ảnh sản phẩm -->
+                                                <img src="@(string.IsNullOrEmpty(sp.HinhAnh) ? "/images/no-image.png" : sp.HinhAnh)"
+                                                     width="40" height="40" class="me-2 rounded border" style="object-fit: cover;">
+
+                                                <div>
+                                                    <!-- Tên sản phẩm -->
+                                                    <div class="small fw-bold text-truncate text-dark" style="max-width: 110px;" title="@sp.TenSP">
+                                                        @sp.TenSP
+                                                    </div>
+                                                    <!-- Số lượng bán -->
+                                                    <small class="text-muted" style="font-size: 10px">Đã bán: @sp.SoLuong</small>
+                                                </div>
+                                            </div>
+                                            <!-- Lợi nhuận -->
+                                            <div class="text-end">
+                                                <div class="fw-bold text-success small">+@sp.LoiNhuan.ToString("N0")</div>
+                                            </div>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li class="list-group-item text-center text-muted py-4 small">Chưa có dữ liệu</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. TAB KHÁCH HÀNG (CRM) -->
+        <div class="tab-pane fade" id="customer">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold text-info"><i class="bi bi-star-fill me-2"></i>Top Khách hàng chi tiêu cao nhất</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hạng</th>
+                                <th>Khách hàng</th>
+                                <th>Email</th>
+                                <th class="text-center">Số đơn mua</th>
+                                <th class="text-end">Tổng chi tiêu</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rank = 1;
+                            }
+                            @foreach (var kh in Model.TopKhachHang)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-muted">#@(rank++)</td>
+                                    <td>
+                                        <span class="fw-bold text-primary">@kh.TenKhach</span>
+                                        @if (rank == 2)
+                                        {
+                                            <span class="badge bg-warning text-dark ms-1">VIP</span>
+                                        }
+                                    </td>
+                                    <td>@kh.Email</td>
+                                    <td class="text-center">@kh.SoDonMua</td>
+                                    <td class="text-end fw-bold text-danger">@kh.TongTienBoRa.ToString("N0") đ</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" title="Gửi mã giảm giá"><i class="bi bi-gift"></i></button>
+                                        <button class="btn btn-sm btn-outline-secondary" title="Xem lịch sử"><i class="bi bi-clock-history"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TAB KHO VẬN (INVENTORY) -->
+        <div class="tab-pane fade" id="inventory">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card border-danger border-start border-4 shadow-sm p-3">
+                        <h5 class="text-danger fw-bold">Vốn tồn đọng (Dead Capital)</h5>
+                        <h2 class="fw-bold mb-0">@Model.GiaTriTonKho.ToString("N0") đ</h2>
+                        <small class="text-muted">Giá trị hàng hóa đang nằm trong kho chưa bán được.</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-warning border-start border-4 shadow-sm p-3">
+                        <h5 class="text-dark fw-bold">Tổng số lượng tồn</h5>
+                        <h2 class="fw-bold mb-0">@Model.TongHangTonKho.ToString("N0") <span class="fs-5 text-muted">sản phẩm</span></h2>
+                        <small class="text-muted">Sẵn sàng để bán ngay.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <i class="bi bi-lightbulb-fill me-2"></i>
+                <strong>Gợi ý chiến lược:</strong> Nếu "Vốn tồn đọng" quá cao so với Doanh thu tháng, hãy cân nhắc chạy chương trình khuyến mãi xả kho để thu hồi vốn.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script vẽ biểu đồ (Chart.js) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('profitChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(Json.Serialize(Model.ChartLabels)),
+            datasets: [
+                {
+                    label: 'Lợi nhuận',
+                    data: @Html.Raw(Json.Serialize(Model.ChartLoiNhuan)),
+                    type: 'line', // Đường lợi nhuận đè lên cột
+                    borderColor: '#198754', // Màu xanh lá
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    borderWidth: 3,
+                    pointRadius: 3, // Kích thước chấm tròn
+                    tension: 0.3,   // Độ cong mềm mại của đường
+                    fill: true,
+                    order: 1
+                },
+                {
+                    label: 'Doanh thu',
+                    data: @Html.Raw(Json.Serialize(Model.ChartDoanhThu)),
+                    backgroundColor: '#0d6efd', // Màu xanh dương
+                    borderRadius: 4, // Bo tròn góc cột
+                    barPercentage: 0.6, // Độ rộng cột (0.6 là vừa đẹp, không quá to)
+                    categoryPercentage: 0.8,
+                    order: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false, // QUAN TRỌNG: Tắt giữ tỷ lệ để chart fill theo chiều cao div cha
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                // Format tiền Việt Nam
+                                label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.parsed.y);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        borderDash: [2, 4], // Đường kẻ ngang nét đứt cho đỡ rối
+                        color: '#e9ecef'
+                    },
+                    ticks: {
+                        // Rút gọn số tiền trục Y (VD: 1tr, 2tr...) cho đỡ dài
+                        callback: function(value) {
+                            if (value >= 1000000) return (value / 1000000) + 'tr';
+                            if (value >= 1000) return (value / 1000) + 'k';
+                            return value;
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false // Ẩn đường kẻ dọc cho thoáng
+                    }
+                }
+            }
+        }
+    });
+        // Vẽ biểu đồ tròn (Brand Share)
+    const ctxBrand = document.getElementById('brandChart').getContext('2d');
+    new Chart(ctxBrand, {
+        type: 'doughnut', // Biểu đồ bánh rán
+        data: {
+            labels: @Html.Raw(Json.Serialize(Model.BrandLabels)),
+            datasets: [{
+                data: @Html.Raw(Json.Serialize(Model.BrandRevenue)),
+                backgroundColor: [
+                    '#4facfe', '#00f2fe', '#ff6b6b', '#feca57', '#ff9ff3', '#54a0ff'
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+            }
+        }
+    });
+</script>

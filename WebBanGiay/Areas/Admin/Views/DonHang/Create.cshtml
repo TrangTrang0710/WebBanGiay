@@ -1,0 +1,325 @@
+﻿@using WebBanGiay.Areas.Admin.Models
+@model CreateDonHangViewModel
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Tạo đơn hàng (POS)";
+
+    // Lấy dữ liệu sản phẩm và ép kiểu an toàn
+    var products = ViewBag.ProductData as IEnumerable<dynamic>;
+}
+
+<div class="content-card">
+    <h3 class="fw-bold text-primary mb-4"><i class="bi bi-cart-plus-fill me-2"></i>Tạo đơn hàng mới</h3>
+
+    <form asp-action="Create" method="post" id="createOrderForm">
+        <div class="row">
+            <!-- CỘT TRÁI: CHỌN SẢN PHẨM -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam me-2"></i>Chọn sản phẩm</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Thanh tìm kiếm sản phẩm -->
+                        <!-- Thanh tìm kiếm CÓ NÚT BẤM -->
+                        <div class="input-group mb-3">
+                            <!-- 1. Ô nhập liệu: Xóa hết oninput, onkeyup để không tự chạy nữa -->
+                            <input type="text" id="searchProduct" class="form-control"
+                                   placeholder="Nhập tên giày hoặc giá tiền...">
+
+                            <!-- 2. Nút tìm kiếm: Bấm vào mới gọi hàm lọc -->
+                            <button class="btn btn-primary" type="button" onclick="filterProducts()">
+                                <i class="bi bi-search me-1"></i> Tìm
+                            </button>
+                        </div>
+
+                        <!-- Danh sách sản phẩm -->
+                        <div class="list-group overflow-auto" style="max-height: 500px;" id="productList">
+                            @foreach (var item in products)
+                            {
+                                // Xử lý tên để tránh lỗi JS khi có dấu nháy đơn
+                                string tenSP = item.TenSP.ToString().Replace("'", "\\'");
+                                string hinhAnh = item.HinhAnh.ToString();
+                                string searchString = $"{item.TenSP} {item.Gia}".ToLower();
+
+                                <!-- BẮT ĐẦU ĐOẠN SỬA -->
+                                <button type="button"
+                                        class="list-group-item list-group-item-action d-flex align-items-center product-item"
+                                        data-search="@searchString"
+                                        onclick="addToCart(@item.MaSP, '@tenSP', @((long)item.Gia), @item.SoLuongTon, '@hinhAnh')">
+
+                                    <!-- Chú ý kỹ đoạn: @((long)item.Gia) -> Nó sẽ in ra 4500000 (chuẩn) thay vì 4500000,00 -->
+
+                                    <img src="@hinhAnh" class="rounded me-3 border" width="50" height="50"
+                                         style="object-fit:cover" onerror="this.src='/images/no-image.png'">
+
+                                    <div class="flex-grow-1 text-start">
+                                        <div class="fw-bold text-dark productName">@item.TenSP</div>
+                                        <div class="small text-muted">Tồn kho: <span class="fw-bold">@item.SoLuongTon</span></div>
+                                    </div>
+
+                                    <div class="text-end">
+                                        <!-- Phần hiển thị thì cứ để format đẹp, không ảnh hưởng logic -->
+                                        <div class="text-primary fw-bold">@string.Format("{0:N0}", item.Gia)</div>
+                                        <small class="btn btn-sm btn-outline-primary rounded-pill mt-1"><i class="bi bi-plus"></i> Thêm</small>
+                                    </div>
+                                </button>
+                                <!-- KẾT THÚC ĐOẠN SỬA -->
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: THÔNG TIN & GIỎ HÀNG -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-header bg-light fw-bold">Thông tin khách hàng</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="small fw-bold">Thành viên</label>
+                            <select asp-for="UserId" id="ddlUser" class="form-select form-select-sm select2"
+                                    asp-items="@ViewBag.UserList" onchange="fillUserInfo()">
+                                <option value="">-- Khách vãng lai --</option>
+                            </select>
+                            <div class="form-text small">Chọn thành viên để tự động điền thông tin.</div>
+                        </div>
+
+                        <div class="bg-white p-2 border rounded">
+                            <div class="mb-2">
+                                <label class="small fw-bold">Tên khách hàng <span class="text-danger">*</span></label>
+                                <input asp-for="TenKhach" id="txtTenKhach" class="form-control form-control-sm" placeholder="Nhập tên khách..." />
+                                <span asp-validation-for="TenKhach" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="small fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input asp-for="SoDienThoai" id="txtSDT" class="form-control form-control-sm" placeholder="Nhập SĐT..." />
+                                <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="small fw-bold">Địa chỉ giao hàng</label>
+                                <input asp-for="DiaChi" id="txtDiaChi" class="form-control form-control-sm" placeholder="Nhập địa chỉ..." />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-header bg-light fw-bold">
+                        <i class="bi bi-truck me-1"></i>Vận chuyển & Ghi chú
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <!-- Đơn vị vận chuyển -->
+                            <div class="col-md-6">
+                                <label class="small fw-bold mb-1">Đơn vị VC</label>
+                                <select asp-for="DonViVanChuyen" class="form-select form-select-sm">
+                                    <option value="">-- Chọn --</option>
+                                    <option value="Giao Hàng Nhanh">Giao Hàng Nhanh</option>
+                                    <option value="Giao Hàng Tiết Kiệm">Giao Hàng Tiết Kiệm</option>
+                                    <option value="Viettel Post">Viettel Post</option>
+                                    <option value="J&T Express">J&T Express</option>
+                                    <option value="Shopee Express">Shopee Express</option>
+                                    <option value="Hỏa tốc (Grab/Ahamove)">Hỏa tốc (Grab/Ahamove)</option>
+                                    <option value="Tự giao hàng">Tự giao hàng</option>
+                                </select>
+                            </div>
+
+                            <!-- Mã vận đơn -->
+                            <div class="col-md-6">
+                                <label class="small fw-bold mb-1">Mã vận đơn</label>
+                                <input asp-for="MaVanDon" class="form-control form-control-sm" placeholder="Ví dụ: SPX123..." />
+                            </div>
+
+                            <!-- Ghi chú -->
+                            <div class="col-12 mt-2">
+                                <label class="small fw-bold mb-1">Ghi chú nội bộ</label>
+                                <textarea asp-for="GhiChuAdmin" class="form-control form-control-sm" rows="2" placeholder="Ghi chú chỉ Admin thấy..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 border-top border-primary border-3">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                        <span>Sản phẩm đã chọn</span>
+                        <span id="itemCount" class="badge bg-secondary">0</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th class="ps-2">Tên SP</th>
+                                    <th style="width: 70px;">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                    <th style="width: 30px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartBody">
+                                <tr id="emptyRow"><td colspan="4" class="text-center text-muted py-3">Chưa chọn sản phẩm nào</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">TỔNG CỘNG:</span>
+                            <span class="fw-bold text-danger fs-4" id="totalMoney">0</span>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 mt-3 fw-bold py-2">
+                            <i class="bi bi-check-circle-fill me-2"></i>HOÀN TẤT ĐƠN HÀNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- ĐẶT SCRIPT TRONG SECTION ĐỂ ĐẢM BẢO LOAD SAU CÙNG -->
+@section Scripts {
+    <script>
+        // 1. Dữ liệu User
+        var listUserDetails = @Json.Serialize(ViewBag.UserDetails) || [];
+            document.addEventListener("DOMContentLoaded", function() {
+            var inputSearch = document.getElementById("searchProduct");
+
+            inputSearch.addEventListener("keypress", function(event) {
+                // Nếu phím ấn là Enter (mã 13)
+                if (event.key === "Enter") {
+                    event.preventDefault(); // Chặn việc submit form (load lại trang)
+                    filterProducts();       // Gọi hàm tìm kiếm
+                }
+            });
+        });
+        // 2. Hàm lọc sản phẩm
+        function filterProducts() {
+            let keyword = removeVietnameseTones(document.getElementById('searchProduct').value.toLowerCase());
+            let items = document.getElementsByClassName('product-item');
+
+            for (let i = 0; i < items.length; i++) {
+                // Tìm trên data-search nếu có, hoặc fallback về innerText
+                let dataAttr = items[i].getAttribute('data-search') || items[i].innerText;
+                let itemText = removeVietnameseTones(dataAttr.toLowerCase());
+
+                if (itemText.indexOf(keyword) > -1) {
+                    items[i].classList.remove('d-none');
+                    items[i].classList.add('d-flex');
+                } else {
+                    items[i].classList.remove('d-flex');
+                    items[i].classList.add('d-none');
+                }
+            }
+        }
+
+        // 3. Hàm xóa dấu tiếng Việt
+        function removeVietnameseTones(str) {
+            if (!str) return "";
+            str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
+            str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
+            str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
+            str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o");
+            str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u");
+            str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
+            str = str.replace(/đ/g, "d");
+            // Các dấu kết hợp
+            str = str.replace(/\u0300|\u0301|\u0303|\u0309|\u0323/g, "");
+            str = str.replace(/\u02C6|\u0306|\u031B/g, "");
+            return str.trim();
+        }
+
+        // 4. Logic Giỏ hàng
+        let cart = [];
+
+        function addToCart(id, name, price, stock, img) {
+            console.log("ID:", id, "Stock nhận được:", stock, "Kiểu dữ liệu:", typeof stock);
+            let existingItem = cart.find(x => x.id === id);
+            if (existingItem) {
+                if (existingItem.qty < stock) {
+                    existingItem.qty++;
+                } else {
+                    alert('Đã hết hàng tồn kho!');
+                    return;
+                }
+            } else {
+                cart.push({ id: id, name: name, price: price, qty: 1, stock: stock });
+            }
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function updateQty(index, change) {
+            let item = cart[index];
+            let newQty = item.qty + change;
+            if (newQty > 0 && newQty <= item.stock) {
+                item.qty = newQty;
+                renderCart();
+            }
+        }
+
+        function renderCart() {
+            const tbody = document.getElementById('cartBody');
+            tbody.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                tbody.innerHTML = '<tr id="emptyRow"><td colspan="4" class="text-center text-muted py-3">Chưa chọn sản phẩm nào</td></tr>';
+                document.getElementById('itemCount').innerText = 0;
+                document.getElementById('totalMoney').innerText = '0';
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                let subtotal = item.price * item.qty;
+                total += subtotal;
+                let row = `
+                    <tr>
+                        <td class="ps-2 align-middle">
+                            <div class="text-truncate" style="max-width: 150px;" title="${item.name}">${item.name}</div>
+                            <input type="hidden" name="SanPhamIds" value="${item.id}" />
+                            <input type="hidden" name="SoLuongs" value="${item.qty}" />
+                        </td>
+                        <td class="align-middle">
+                            <div class="input-group input-group-sm">
+                                <button type="button" class="btn btn-outline-secondary px-1" onclick="updateQty(${index}, -1)">-</button>
+                                <input type="text" class="form-control text-center px-0" value="${item.qty}" readonly style="min-width: 30px;">
+                                <button type="button" class="btn btn-outline-secondary px-1" onclick="updateQty(${index}, 1)">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end align-middle font-monospace">${subtotal.toLocaleString()}</td>
+                        <td class="text-center align-middle">
+                            <button type="button" class="btn btn-link text-danger p-0" onclick="removeFromCart(${index})"><i class="bi bi-x-circle"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            document.getElementById('itemCount').innerText = cart.length;
+            document.getElementById('totalMoney').innerText = total.toLocaleString() + ' đ';
+        }
+
+        // 5. Logic tự động điền User
+        function fillUserInfo() {
+            var selectedId = document.getElementById("ddlUser").value;
+            var txtTen = document.getElementById("txtTenKhach");
+            var txtSDT = document.getElementById("txtSDT");
+
+            if (selectedId && listUserDetails.length > 0) {
+                var user = listUserDetails.find(u => u.id === selectedId);
+                // ĐÃ SỬA LỖI CHỮ A Ở ĐÂY
+                if (user) {
+                    txtTen.value = user.ten;
+                    txtSDT.value = user.sdt;
+                }
+            } else {
+                txtTen.value = "";
+                txtSDT.value = "";
+            }
+        }
+    </script>
+}

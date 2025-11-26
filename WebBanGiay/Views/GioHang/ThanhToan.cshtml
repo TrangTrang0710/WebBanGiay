@@ -1,0 +1,88 @@
+﻿@using System.Security.Claims
+@model List<WebBanGiay.ViewModels.GioHangItem>
+
+<div class="container py-5">
+
+    <h2 class="mb-4 fw-bold">
+        <i class="bi bi-credit-card text-primary me-2"></i>Thanh toán
+    </h2>
+
+    <!-- Thông báo lỗi -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">@TempData["Error"]</div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <table class="table align-middle">
+                <thead class="table-light border-bottom fw-semibold">
+                    <tr>
+                        <th>Hình ảnh</th>
+                        <th>Sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="width:100px;">
+                                <img src="~/image/@item.HinhAnh"
+                                     class="img-fluid rounded border"
+                                     style="width:80px;height:80px;object-fit:contain;" />
+                            </td>
+
+                            <td class="fw-semibold">@item.TenSP</td>
+
+                            <td class="text-primary fw-semibold">
+                                @String.Format("{0:N0} ₫", item.Gia)
+                            </td>
+
+                            <td>@item.SoLuong</td>
+
+                            <td class="text-danger fw-bold">
+                                @(item.Gia* item.SoLuong).ToString("N0") ₫
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+
+            <!-- Tổng tiền -->
+            <div class="d-flex justify-content-between fs-5 fw-bold">
+                <span>Tổng tiền:</span>
+                <span class="text-danger">
+                    @Model.Sum(x => x.Gia * x.SoLuong).ToString("N0") ₫
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Form đặt hàng -->
+    <div class="text-end mt-4">
+        @if (!string.IsNullOrEmpty(User?.FindFirstValue(ClaimTypes.NameIdentifier)))
+        {
+            <form asp-action="DatHang" method="post">
+                <button class="btn btn-success btn-lg px-4">
+                    <i class="bi bi-check-circle me-2"></i>Đặt hàng
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-warning d-inline-block py-3 px-4 shadow-sm">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Vui lòng <a href="/Account/Login" class="fw-bold text-primary">đăng nhập</a> trước khi đặt hàng!
+            </div>
+        }
+    </div>
+
+</div>
